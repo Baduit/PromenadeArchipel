@@ -15,6 +15,13 @@ Requirement mini-language (tuple = AND of its tokens):
   "#<Event name>"                   -> event item (e.g. a boss defeated)
   "$<n>"                            -> at least n cog pieces (a full cog is worth 3)
   CARRIED[...] keys                 -> a carried object; expands to its source requirements
+
+Entrance vs location requirements:
+  An entrance requirement is what you need to go through that door. A location requirement is what you need to
+  get the cog once you are in its region, assuming you could have arrived through *any* door. Never drop a
+  location requirement because the usual entrance already asks for it: with entrance randomization that
+  entrance may lead somewhere else (e.g. the Aerial amble cogs need the Hook even if the Ridge ramble summit
+  stops being the way in).
 """
 from __future__ import annotations
 
@@ -255,16 +262,16 @@ COGS: list[CogData] = [
     CogData(Zone.BEACH, 10, "3, 2, 1, Go! (rematch)", SANDY),
     CogData(Zone.BEACH, 11, "The trial of the cannons" + TIME_ATTACK, "The trial of the cannons"),
     # Cosmic cruise
-    CogData(Zone.SPACE, 0, "Da Pinchi's \"Starry sky\"", COSMIC),
-    CogData(Zone.SPACE, 1, "A bucketful of urchins", COSMIC),
+    CogData(Zone.SPACE, 0, "Da Pinchi's \"Starry sky\"", COSMIC, HOOK),
+    CogData(Zone.SPACE, 1, "A bucketful of urchins", COSMIC, HOOK),
     CogData(Zone.SPACE, 2, "To infinity and beyond", SANDY),
-    CogData(Zone.SPACE, 3, "Run, jump and duck", COSMIC),
+    CogData(Zone.SPACE, 3, "Run, jump and duck", COSMIC, HOOK),
     CogData(Zone.SPACE, 4, "The trial of the rockets", "The trial of the rockets"),
-    CogData(Zone.SPACE, 5, "Zero gravity basketball", COSMIC),
-    CogData(Zone.SPACE, 6, "The fastest man on Earth", COSMIC),
-    CogData(Zone.SPACE, 7, "Golden on the inside", COSMIC),
-    CogData(Zone.SPACE, 8, "The bright Professor", COSMIC),
-    CogData(Zone.SPACE, 9, "The dark side of the moon", COSMIC),
+    CogData(Zone.SPACE, 5, "Zero gravity basketball", COSMIC, HOOK),
+    CogData(Zone.SPACE, 6, "The fastest man on Earth", COSMIC, HOOK),
+    CogData(Zone.SPACE, 7, "Golden on the inside", COSMIC, HOOK),
+    CogData(Zone.SPACE, 8, "The bright Professor", COSMIC, HOOK),
+    CogData(Zone.SPACE, 9, "The dark side of the moon", COSMIC, HOOK),
     CogData(Zone.SPACE, 10, "The trial of the rockets" + TIME_ATTACK, "The trial of the rockets"),
     # Verdant voyage
     CogData(Zone.THE_GARDEN, 0, "Catching Pips", VERDANT),
@@ -278,18 +285,18 @@ COGS: list[CogData] = [
     CogData(Zone.THE_GARDEN, 8, "The needle shows the way", VERDANT),
     CogData(Zone.THE_GARDEN, 9, "Brock's rough wake-up", VERDANT),
     CogData(Zone.THE_GARDEN, 10, "The trial of the thorns" + TIME_ATTACK, "The trial of the thorns"),
-    # Canopy clamber (entrance already needs the hook)
-    CogData(Zone.TREE_HOUSES, 0, "Sticky-plants in the shipwreck", CANOPY),
-    CogData(Zone.TREE_HOUSES, 1, "Gently falling heliflowers", CANOPY),
-    CogData(Zone.TREE_HOUSES, 2, "Barely out of reach in the treehouse", CANOPY),
-    CogData(Zone.TREE_HOUSES, 3, "The path of the sticky-plants", CANOPY),
-    CogData(Zone.TREE_HOUSES, 4, "3, 2, 1, Go!!", CANOPY),
-    CogData(Zone.TREE_HOUSES, 5, "Zooming with ziplines", CANOPY),
+    # Canopy clamber: the Hook is needed inside too, not only at the entrance from Verdant voyage
+    CogData(Zone.TREE_HOUSES, 0, "Sticky-plants in the shipwreck", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 1, "Gently falling heliflowers", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 2, "Barely out of reach in the treehouse", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 3, "The path of the sticky-plants", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 4, "3, 2, 1, Go!!", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 5, "Zooming with ziplines", CANOPY, HOOK),
     CogData(Zone.TREE_HOUSES, 6, "The trial of the ziplines", "The trial of the ziplines"),
-    CogData(Zone.TREE_HOUSES, 7, "Basketball among the treehouses", CANOPY),
-    CogData(Zone.TREE_HOUSES, 8, "The grouchicks' domain", CANOPY),
-    CogData(Zone.TREE_HOUSES, 9, "The heliflowers' perilous path", CANOPY),
-    CogData(Zone.TREE_HOUSES, 10, "3, 2, 1, Go!! (rematch)", CANOPY),
+    CogData(Zone.TREE_HOUSES, 7, "Basketball among the treehouses", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 8, "The grouchicks' domain", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 9, "The heliflowers' perilous path", CANOPY, HOOK),
+    CogData(Zone.TREE_HOUSES, 10, "3, 2, 1, Go!! (rematch)", CANOPY, HOOK),
     CogData(Zone.TREE_HOUSES, 11, "The trial of the ziplines" + TIME_ATTACK, "The trial of the ziplines"),
     # Jungle jaunt
     CogData(Zone.MAYA_LAND, 0, "Yummy popcorn", JUNGLE),
@@ -329,11 +336,11 @@ COGS: list[CogData] = [
     CogData(Zone.MOUNTAIN, 9, "Da Pinchi's \"Sublime summit\"", RIDGE, HOOK),
     CogData(Zone.MOUNTAIN, 10, "3, 2, 1, Go!!!! (rematch)", RIDGE, HOOK),
     CogData(Zone.MOUNTAIN, 11, "The trial of vertiginous heights" + TIME_ATTACK, "The trial of vertiginous heights"),
-    # Aerial amble (entrance already needs the hook)
-    CogData(Zone.FLYING_SHIP, 0, "Jolly juggling", AERIAL),
-    CogData(Zone.FLYING_SHIP, 1, "Debonair dancing", AERIAL),
-    CogData(Zone.FLYING_SHIP, 2, "A headless ship", AERIAL),
-    CogData(Zone.FLYING_SHIP, 3, "Defeat the angry bazookrab", AERIAL),
+    # Aerial amble: the Hook is needed inside too, not only at the summit of Ridge ramble
+    CogData(Zone.FLYING_SHIP, 0, "Jolly juggling", AERIAL, HOOK),
+    CogData(Zone.FLYING_SHIP, 1, "Debonair dancing", AERIAL, HOOK),
+    CogData(Zone.FLYING_SHIP, 2, "A headless ship", AERIAL, HOOK),
+    CogData(Zone.FLYING_SHIP, 3, "Defeat the angry bazookrab", AERIAL, HOOK),
     CogData(Zone.FLYING_SHIP, 4, "The trial of the paper plane", "The trial of the paper plane"),
     # Treasure maps are found in Aerial amble, the treasure is dug up elsewhere.  VERIFY
     CogData(Zone.FLYING_SHIP, 5, "X marks the spot 1", CAVE, (f"@{AERIAL}",)),
