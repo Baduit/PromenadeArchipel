@@ -1,0 +1,15 @@
+# Decompiled game code: local reference only, never commit
+.decompiled/
+
+# .NET
+bin/
+obj/
+*.user
+
+# Python
+__pycache__/
+*.pyc
+
+# Build outputs
+*.apworld
+dist/
