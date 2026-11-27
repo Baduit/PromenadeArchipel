@@ -65,3 +65,15 @@ class TestGoal(PromenadeLogicTest):
         self.give("Hook")
         self.give("Bag")
         self.assertBeatable(True)
+
+
+class TestLocationRequirementsStandAlone(PromenadeLogicTest):
+    """Location requirements must not rely on the vanilla entrance (future entrance randomization)."""
+
+    def test_hook_worlds_need_hook_inside(self) -> None:
+        from ..data import AERIAL, CANOPY, COSMIC
+        from ..rules import expand
+        for cog in COGS:
+            if cog.region in (AERIAL, CANOPY, COSMIC):
+                with self.subTest(cog=cog.name):
+                    self.assertIn("Hook", expand(cog.requirement))
