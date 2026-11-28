@@ -214,7 +214,7 @@ COGS: list[CogData] = [
     CogData(Zone.HUB0, 3, "Swift movement expertise", "Swift movement expertise"),
     CogData(Zone.HUB0, 4, "Da Pinchi's \"Flourishing flowers\"", ELEVATOR[2]),
     CogData(Zone.HUB0, 5, "OctoRetro: Tennis", "OctoRetro: Tennis"),
-    CogData(Zone.HUB0, 6, "Tiny huge house", ELEVATOR[2]),
+    CogData(Zone.HUB0, 6, "Tiny huge house", ELEVATOR[2], HOOK),  # checked in game: Hook only
     CogData(Zone.HUB0, 7, "Swift movement expertise" + TIME_ATTACK, "Swift movement expertise"),
     CogData(Zone.HUB0, 8, "OctoRetro: Tennis (hard)", "OctoRetro: Tennis"),
     # The Great Elevator (2)
