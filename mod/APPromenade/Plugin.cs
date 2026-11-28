@@ -15,6 +15,7 @@ namespace APPromenade
 
         public static ManualLogSource Log;
         public static ArchipelagoClient Client;
+        public static Plugin Instance;
 
         private ConfigEntry<string> _host, _slot, _password;
         private bool _showWindow = true;
@@ -26,6 +27,7 @@ namespace APPromenade
         private void Awake()
         {
             Log = Logger;
+            Instance = this;
             _host = Config.Bind("Connection", "Host", "archipelago.gg:38281", "Server address and port");
             _slot = Config.Bind("Connection", "Slot", "", "Your slot (player) name");
             _password = Config.Bind("Connection", "Password", "", "Room password, if any");
@@ -33,17 +35,22 @@ namespace APPromenade
             Client = new ArchipelagoClient();
             Client.OnMessage += AddMessage;
             new Harmony(Guid).PatchAll();
+            Runner.Create();
             Log.LogInfo($"Archipelago for Promenade {Version} loaded. F8 toggles the connection window.");
         }
 
-        private void Update()
+        private void OnDisable() => Log.LogWarning("BepInEx manager object disabled (the Runner keeps the mod going)");
+        private void OnDestroy() => Log.LogWarning("BepInEx manager object destroyed (the Runner keeps the mod going)");
+
+        /// <summary>Called every frame by <see cref="Runner"/>.</summary>
+        public void Tick()
         {
             while (Client.MainThreadQueue.TryDequeue(out var action))
             {
                 try { action(); }
                 catch (System.Exception e) { Log.LogError(e); }
             }
-            if (Input.GetKeyDown(KeyCode.F8)) _showWindow = !_showWindow;
+            if (ToggleKeyPressed()) _showWindow = !_showWindow;
             GameBridge.ApplyAbilities();
         }
 
@@ -56,7 +63,20 @@ namespace APPromenade
             }
         }
 
-        private void OnGUI()
+        private bool _legacyInputFailed;
+
+        /// <summary>The game uses the new Input System; the legacy Input class may be disabled.</summary>
+        private bool ToggleKeyPressed()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null) return keyboard.f8Key.wasPressedThisFrame;
+            if (_legacyInputFailed) return false;
+            try { return Input.GetKeyDown(KeyCode.F8); }
+            catch (System.InvalidOperationException) { _legacyInputFailed = true; return false; }
+        }
+
+        /// <summary>Called from OnGUI by <see cref="Runner"/>.</summary>
+        public void DrawGui()
         {
             if (!_showWindow) return;
             _window = GUI.Window(0x415050, _window, DrawWindow, "Archipelago");
