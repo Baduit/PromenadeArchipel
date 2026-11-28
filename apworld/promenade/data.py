@@ -372,12 +372,12 @@ COGS: list[CogData] = [
     CogData(Zone.SPOOKY_HOTEL, 6, "Overflow", TROUBLESOME, HOOK_BAG),
     CogData(Zone.SPOOKY_HOTEL, 7, "Lewis's nightmare", TROUBLESOME, HOOK_BAG),
     # Ultimate trials: vanilla cogs are locked here (see PromenadeWorld.create_items) since the in-game machines
-    # need every cog of the game. They are only gated by the region (after the final boss).
-    CogData(Zone.ULTIMATE_TRIAL, 0, "Memory lane", ULTIMATE),
-    CogData(Zone.ULTIMATE_TRIAL, 1, "The tower", ULTIMATE),
-    CogData(Zone.ULTIMATE_TRIAL, 2, "Ultimate acrobatics", ULTIMATE),
-    CogData(Zone.ULTIMATE_TRIAL, 3, "Memory lane (time trial)", ULTIMATE),
-    CogData(Zone.ULTIMATE_TRIAL, 4, "The tower (time trial)", ULTIMATE),
+    # need every cog of the game. Checked in game: every trial uses almost all mechanics, so Hook and Bag.
+    CogData(Zone.ULTIMATE_TRIAL, 0, "Memory lane", ULTIMATE, HOOK_BAG),
+    CogData(Zone.ULTIMATE_TRIAL, 1, "The tower", ULTIMATE, HOOK_BAG),
+    CogData(Zone.ULTIMATE_TRIAL, 2, "Ultimate acrobatics", ULTIMATE, HOOK_BAG),
+    CogData(Zone.ULTIMATE_TRIAL, 3, "Memory lane (time trial)", ULTIMATE, HOOK_BAG),
+    CogData(Zone.ULTIMATE_TRIAL, 4, "The tower (time trial)", ULTIMATE, HOOK_BAG),
 ]
 
 BOSS_COG_NAMES: dict[Zone, str] = {
