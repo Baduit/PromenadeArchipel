@@ -183,7 +183,7 @@ CARRIED: dict[str, tuple[str, ...]] = {
     "Bomb": (f"@{JUNGLE}",),  # checked in game
     "Rocket": ("@The trial of the rockets",),
     # Checked in game: the Bag is needed too, otherwise you take the spaceship and the onion stays in space.
-    "Cosmic Onion": (f"@{COSMIC}", f"@{ELEVATOR[7]}", "Bag"),
+    "Cosmic Onion": (f"@{COSMIC}", "Bag"),
     "Tomato": (f"@{ELEVATOR[3]}",),  # checked in game
     "Door": (f"@{GROTTO}", "Hook", "Bag"),  # checked in game
 }
