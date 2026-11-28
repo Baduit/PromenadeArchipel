@@ -93,7 +93,10 @@ namespace APPromenade
                 if (GUILayout.Button("Connect"))
                 {
                     var error = Client.Connect(_host.Value, _slot.Value, _password.Value);
-                    _status = error == null ? $"Connected as {_slot.Value}" : "Connection failed: " + error;
+                    _status = error == null
+                        ? $"Connected to {_host.Value} as {_slot.Value}"
+                        : $"Connection to {_host.Value} as {_slot.Value} failed: {error}";
+                    if (error != null) Log.LogWarning(_status);
                 }
             }
             else
