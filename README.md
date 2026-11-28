@@ -53,12 +53,11 @@ All from the game files, not guessed:
 Guesses are always on the strict side, so a seed should never require something impossible, but please check:
 
 1. Ridge ramble → Aerial amble needs the Hook.
-2. Where carried objects come from (bomb, cosmic onion, tomato, door) and which museum cog needs which pair.
+2. Which museum cog needs which pair of carried objects (their sources are checked).
 3. "Huge tiny house" and "Who turned off the lights?" requirements (new, not in the prototype data).
-4. Treasure maps "X marks the spot 1–4" need Aerial amble first.
-5. Bag portal needs the Hook to reach.
-6. Final boss needs the 5 bosses beaten; Ultimate zone opens after the final boss.
-7. In the mod: Bag without Hook behaves correctly; arcades light up with the octopus item; cog counter display
+4. Bag portal needs the Hook to reach.
+5. Ultimate zone opens after the final boss.
+6. In the mod: Bag without Hook behaves correctly; arcades light up with the octopus item; cog counter display
    updates after receiving items.
 
 ## Next steps

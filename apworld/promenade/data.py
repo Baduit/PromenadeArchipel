@@ -180,11 +180,12 @@ ENTRANCES: list[EntranceData] = [
 CARRIED: dict[str, tuple[str, ...]] = {
     "Chicken": (f"@{VERDANT}",),
     "Paper Plane": (f"@{ELEVATOR[4]}",),
-    "Bomb": (f"@{JUNGLE}",),  # VERIFY
+    "Bomb": (f"@{JUNGLE}",),  # checked in game
     "Rocket": ("@The trial of the rockets",),
-    "Cosmic Onion": (f"@{COSMIC}", f"@{ELEVATOR[7]}"),  # VERIFY
-    "Tomato": (),  # VERIFY: found next to the museum
-    "Door": (f"@{GROTTO}", "Hook", "Bag"),  # VERIFY
+    # Checked in game: the Bag is needed too, otherwise you take the spaceship and the onion stays in space.
+    "Cosmic Onion": (f"@{COSMIC}", f"@{ELEVATOR[7]}", "Bag"),
+    "Tomato": (f"@{ELEVATOR[3]}",),  # checked in game
+    "Door": (f"@{GROTTO}", "Hook", "Bag"),  # checked in game
 }
 # The 4 museum cogs (HUB1 8/14/15/16) each need two carried objects; which cog needs which pair is not
 # known yet, so every museum cog requires all of them.  VERIFY
@@ -342,11 +343,13 @@ COGS: list[CogData] = [
     CogData(Zone.FLYING_SHIP, 2, "A headless ship", AERIAL, HOOK),
     CogData(Zone.FLYING_SHIP, 3, "Defeat the angry bazookrab", AERIAL, HOOK),
     CogData(Zone.FLYING_SHIP, 4, "The trial of the paper plane", "The trial of the paper plane"),
-    # Treasure maps are found in Aerial amble, the treasure is dug up elsewhere.  VERIFY
-    CogData(Zone.FLYING_SHIP, 5, "X marks the spot 1", CAVE, (f"@{AERIAL}",)),
-    CogData(Zone.FLYING_SHIP, 6, "X marks the spot 2", SANDY, (f"@{AERIAL}",)),
-    CogData(Zone.FLYING_SHIP, 7, "X marks the spot 3", RIDGE, (f"@{AERIAL}",)),
-    CogData(Zone.FLYING_SHIP, 8, "X marks the spot 4", FROSTY, (f"@{AERIAL}",)),
+    # Treasure maps are found in Aerial amble, the treasure is dug up elsewhere. Checked in game: the map is not
+    # needed to dig, and Archipelago players are expected to know where the treasures are, so no requirement.
+    # If an option ever asks for the maps, the requirement would be (f"@{AERIAL}",).
+    CogData(Zone.FLYING_SHIP, 5, "X marks the spot 1", CAVE),
+    CogData(Zone.FLYING_SHIP, 6, "X marks the spot 2", SANDY),
+    CogData(Zone.FLYING_SHIP, 7, "X marks the spot 3", RIDGE),
+    CogData(Zone.FLYING_SHIP, 8, "X marks the spot 4", FROSTY),
     CogData(Zone.FLYING_SHIP, 9, "The captain's blossoms", AERIAL, HOOK_BAG),
     CogData(Zone.FLYING_SHIP, 10, "The trial of the paper plane" + TIME_ATTACK, "The trial of the paper plane"),
     # Frosty footpath
@@ -395,7 +398,7 @@ POWER_UPS: dict[str, tuple[str, tuple[str, ...]]] = {
 }
 
 GOAL_REGION = ELEVATOR[7]
-GOAL_REQUIREMENT = tuple(f"#{lair.boss_event}" for lair in LAIRS)  # VERIFY: final boss needs all 5 octopuses freed
+GOAL_REQUIREMENT = tuple(f"#{lair.boss_event}" for lair in LAIRS)  # checked in game: all 5 octopuses freed
 
 
 def is_time_attack(cog: CogData) -> bool:
