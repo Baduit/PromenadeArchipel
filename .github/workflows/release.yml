@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"  # major.minor.patch, e.g. 0.1.0
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    name: Build and publish the release
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches world_version
+        run: |
+          world_version=$(python3 -c 'import json; print(json.load(open("apworld/promenade/archipelago.json"))["world_version"])')
+          if [ "$world_version" != "$VERSION" ]; then
+            echo "::error::Tag $VERSION does not match world_version $world_version in apworld/promenade/archipelago.json"
+            exit 1
+          fi
+
+      - uses: ./.github/actions/setup-archipelago
+
+      - name: Build promenade.apworld
+        working-directory: ${{ github.workspace }}/../Archipelago
+        run: |
+          python Launcher.py "Build APWorlds" -- "Promenade" --skip_open_folder
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp build/apworlds/promenade.apworld "$GITHUB_WORKSPACE/dist/promenade.apworld"
+
+      - name: Zip the sources
+        run: git archive --format=zip --prefix="PromenadeArchipelago-$VERSION/" -o "dist/PromenadeArchipelago-$VERSION-sources.zip" "$VERSION"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" \
+            --title "$VERSION" \
+            --generate-notes \
+            dist/promenade.apworld \
+            "dist/PromenadeArchipelago-$VERSION-sources.zip"
