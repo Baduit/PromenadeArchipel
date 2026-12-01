@@ -81,11 +81,11 @@ class TestFinalBossLever(PromenadeLogicTest):
 
 
 class TestMuseum(PromenadeLogicTest):
-    def test_onion_pair_needs_the_bag(self) -> None:
-        self.give(COG_PIECE, 99)
+    def test_onion_pair_needs_no_power_up(self) -> None:
         onions = "Great Elevator 2 - It belongs in a museum (onions)"
+        self.give(COG_PIECE, 3)  # the beach, but not the museum floor yet
         self.assertFalse(self.can_reach_location(onions))
-        self.give("Bag")
+        self.give(COG_PIECE, 96)
         self.assertTrue(self.can_reach_location(onions))
 
     def test_rocket_needs_the_bag(self) -> None:
