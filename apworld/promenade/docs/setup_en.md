@@ -3,19 +3,37 @@
 ## Required software
 
 - Promenade (Steam, Windows)
-- [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) x64 (Mono build, version 5.4.x)
-- The `APPromenade` plugin (`APPromenade.zip` from the releases: `APPromenade.dll` + `Archipelago.MultiClient.Net.dll`)
-- Archipelago 0.6.8 or newer, with `promenade.apworld` in its `custom_worlds` folder
+- [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 or newer
+- [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) for Windows x64 (`BepInEx_win_x64_5.4.x.zip`)
+- From the [latest Promenade Archipelago release](https://github.com/Baduit/PromenadeArchipelle/releases/latest):
+  - `promenade.apworld`: the Archipelago world
+  - `APPromenade.zip`: the game mod
 
-## Installation
+Take both files from the same release: a mod from one release may not work with the APWorld from another.
 
-1. Extract BepInEx 5 x64 into the Promenade game folder (next to `Promenade.exe`).
+## Installing the APWorld
+
+Double-click `promenade.apworld`: the Archipelago Launcher opens and installs it. If it does not, copy the file
+into the `custom_worlds` folder of your Archipelago installation. Restart the Launcher afterwards.
+
+## Installing the mod
+
+1. Extract BepInEx into the Promenade game folder (next to `Promenade.exe`). To find that folder, right-click
+   Promenade in your Steam library, then Manage > Browse local files.
 2. Start the game once and quit: a `BepInEx/plugins` folder appears.
-3. Extract `APPromenade.zip` into `BepInEx/plugins/`, so the plugin files end up in `BepInEx/plugins/APPromenade/`.
+3. Extract `APPromenade.zip` into `BepInEx/plugins/`, so that you get a `BepInEx/plugins/APPromenade/` folder.
+
+To update the mod, replace the `BepInEx/plugins/APPromenade/` folder with the one from the new release.
+
+## Creating your options file
+
+In the Archipelago Launcher, click "Generate Template Options": it creates a `Promenade.yaml` file with every option
+and its description. Edit it, then give it to the person who generates the multiworld (or put it in your
+Archipelago `Players` folder if you generate it yourself).
 
 ## Playing
 
-1. Generate a game with a Promenade YAML (game: `Promenade`) and host it.
+1. Generate the multiworld and host it.
 2. **Start a new save file** in Promenade (an existing save already has cogs collected).
 3. In the "Archipelago" window (top-left, F8 toggles it), enter host, slot name and password, then Connect.
 
