@@ -8,6 +8,7 @@ on:
 jobs:
   tests:
     uses: ./.github/workflows/tests.yml
+    secrets: inherit  # the mod build needs GAME_REFS_PASSPHRASE
 
   release:
     name: Build and publish the release
@@ -28,6 +29,14 @@ jobs:
             exit 1
           fi
 
+      - name: Check the tag matches the mod version
+        run: |
+          mod_version=$(sed -n 's/.*const string Version = "\(.*\)";.*/\1/p' mod/APPromenade/Plugin.cs)
+          if [ "$mod_version" != "$VERSION" ]; then
+            echo "::error::Tag $VERSION does not match Version $mod_version in mod/APPromenade/Plugin.cs"
+            exit 1
+          fi
+
       - uses: ./.github/actions/setup-archipelago
 
       - name: Build promenade.apworld
@@ -37,6 +46,17 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist"
           cp build/apworlds/promenade.apworld "$GITHUB_WORKSPACE/dist/promenade.apworld"
 
+      # Built by the tests workflow above.
+      - name: Download the mod
+        uses: actions/download-artifact@v4
+        with:
+          name: APPromenade
+          path: dist/APPromenade
+
+      - name: Zip the mod
+        working-directory: dist
+        run: zip -r APPromenade.zip APPromenade
+
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,4 +64,5 @@ jobs:
           gh release create "$VERSION" \
             --title "$VERSION" \
             --generate-notes \
-            dist/promenade.apworld
+            dist/promenade.apworld \
+            dist/APPromenade.zip

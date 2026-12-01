@@ -21,3 +21,49 @@ jobs:
       - name: Run tests
         working-directory: ${{ github.workspace }}/../Archipelago
         run: pytest -n auto worlds/promenade
+
+  mod:
+    name: Mod build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      # The game DLLs, as stripped reference assemblies, encrypted. See tools/pack-game-refs.sh.
+      - name: Unpack the game reference assemblies
+        id: refs
+        env:
+          GAME_REFS_PASSPHRASE: ${{ secrets.GAME_REFS_PASSPHRASE }}
+          IS_FORK_PR: ${{ github.event.pull_request.head.repo.fork == true }}
+        run: |
+          if [ -z "$GAME_REFS_PASSPHRASE" ]; then
+            if [ "$IS_FORK_PR" = true ]; then
+              echo "::warning::Pull requests from forks cannot read GAME_REFS_PASSPHRASE: the mod build is skipped."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::The GAME_REFS_PASSPHRASE repository secret is not set."
+            exit 1
+          fi
+          managed="$RUNNER_TEMP/Promenade/Promenade_Data/Managed"
+          mkdir -p "$managed"
+          gpg --quiet --batch --yes --pinentry-mode loopback --decrypt \
+              --passphrase "$GAME_REFS_PASSPHRASE" mod/game-refs.tar.gz.gpg \
+            | tar -xz -C "$managed"
+
+      - name: Build the mod
+        if: steps.refs.outputs.skip != 'true'
+        run: dotnet build mod/APPromenade -c Release -nologo "-p:GameDir=$RUNNER_TEMP/Promenade"
+
+      - name: Upload the mod
+        if: steps.refs.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: APPromenade
+          if-no-files-found: error
+          path: |
+            mod/APPromenade/bin/Release/netstandard2.1/APPromenade.dll
+            mod/APPromenade/bin/Release/netstandard2.1/Archipelago.MultiClient.Net.dll
