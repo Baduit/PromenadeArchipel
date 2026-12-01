@@ -183,9 +183,9 @@ CARRIED: dict[str, tuple[str, ...]] = {
     "Bomb": (f"@{JUNGLE}",),  # checked in game
     # Checked in game: found in space, and the Bag is needed, otherwise you can't use the spaceship.
     "Rocket": (f"@{COSMIC}", "Bag"),
-    # The game calls it ONION_BEACH. Checked in game: the Bag is needed, otherwise you take the spaceship and
-    # the onion stays in space.
-    "Beach Onion": (f"@{COSMIC}", "Bag"),
+    # The game calls it ONION_BEACH. Checked in game: found on the beach, and the Bag is needed, otherwise you
+    # take the spaceship and the onion stays in space.
+    "Beach Onion": (f"@{SANDY}", "Bag"),
     # Onion with the round mask (the game checks the mask sprite): on the museum's own elevator floor.
     "Masked Onion": (f"@{ELEVATOR[4]}",),
     # The roasted chicken is a chicken that was roasted; where it is roasted does not matter for the logic.
