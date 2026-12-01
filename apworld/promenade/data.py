@@ -181,15 +181,24 @@ CARRIED: dict[str, tuple[str, ...]] = {
     "Chicken": (f"@{VERDANT}",),
     "Paper Plane": (f"@{ELEVATOR[4]}",),
     "Bomb": (f"@{JUNGLE}",),  # checked in game
-    "Rocket": ("@The trial of the rockets",),
-    # Checked in game: the Bag is needed too, otherwise you take the spaceship and the onion stays in space.
-    "Cosmic Onion": (f"@{COSMIC}", "Bag"),
+    # Checked in game: found in space, and the Bag is needed, otherwise you can't use the spaceship.
+    "Rocket": (f"@{COSMIC}", "Bag"),
+    # The game calls it ONION_BEACH. Checked in game: the Bag is needed, otherwise you take the spaceship and
+    # the onion stays in space.
+    "Beach Onion": (f"@{COSMIC}", "Bag"),
+    # Onion with the round mask (the game checks the mask sprite): on the museum's own elevator floor.
+    "Masked Onion": (f"@{ELEVATOR[4]}",),
+    # The roasted chicken is a chicken that was roasted; where it is roasted does not matter for the logic.
+    "Roasted Chicken": ("Chicken",),
     "Tomato": (f"@{ELEVATOR[3]}",),  # checked in game
     "Door": (f"@{GROTTO}", "Hook", "Bag"),  # checked in game
 }
-# The 4 museum cogs (HUB1 8/14/15/16) each need two carried objects; which cog needs which pair is not
-# known yet, so every museum cog requires all of them.  VERIFY
-MUSEUM = ("Bomb", "Rocket", "Paper Plane", "Chicken", "Cosmic Onion", "Tomato")
+# Museum on elevator floor 4: each pair of pedestals spawns its own cog (BundleManager in the level28 scene),
+# so the cog id depends on the pair, not on the order the pairs are completed in.
+MUSEUM_ONIONS = ("Beach Onion", "Masked Onion")
+MUSEUM_CHICKEN_PLANE = ("Chicken", "Paper Plane")
+MUSEUM_ROCKET_BOMB = ("Rocket", "Bomb")
+MUSEUM_ROASTED_TOMATO = ("Roasted Chicken", "Tomato")
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Cogs: (zone, cog id, english name, region, requirement)
@@ -227,15 +236,15 @@ COGS: list[CogData] = [
     CogData(Zone.HUB1, 5, "Guarded by the mole", ELEVATOR[4]),
     CogData(Zone.HUB1, 6, "Gliding to the unknown", ELEVATOR[4], ("Paper Plane",)),
     CogData(Zone.HUB1, 7, "OctoRetro: Brick break", "OctoRetro: Brick break"),
-    CogData(Zone.HUB1, 8, "It belongs in a museum (1)", ELEVATOR[4], MUSEUM),
+    CogData(Zone.HUB1, 8, "It belongs in a museum (onions)", ELEVATOR[4], MUSEUM_ONIONS),
     CogData(Zone.HUB1, 9, "Dashton's secluded home", ELEVATOR[4]),
     CogData(Zone.HUB1, 10, "Slinghop expertise" + TIME_ATTACK, "Slinghop expertise"),
     CogData(Zone.HUB1, 11, "OctoRetro: The invaders (hard)", "OctoRetro: The invaders"),
     CogData(Zone.HUB1, 12, "The trial of the experts" + TIME_ATTACK, "The trial of the experts"),
     CogData(Zone.HUB1, 13, "OctoRetro: Brick break (hard)", "OctoRetro: Brick break"),
-    CogData(Zone.HUB1, 14, "It belongs in a museum (2)", ELEVATOR[4], MUSEUM),
-    CogData(Zone.HUB1, 15, "It belongs in a museum (3)", ELEVATOR[4], MUSEUM),
-    CogData(Zone.HUB1, 16, "It belongs in a museum (4)", ELEVATOR[4], MUSEUM),
+    CogData(Zone.HUB1, 14, "It belongs in a museum (chicken and paper plane)", ELEVATOR[4], MUSEUM_CHICKEN_PLANE),
+    CogData(Zone.HUB1, 15, "It belongs in a museum (rocket and bomb)", ELEVATOR[4], MUSEUM_ROCKET_BOMB),
+    CogData(Zone.HUB1, 16, "It belongs in a museum (roasted chicken and tomato)", ELEVATOR[4], MUSEUM_ROASTED_TOMATO),
     # The Great Elevator (3)
     CogData(Zone.HUB2, 0, "Having a blast with Simon", ELEVATOR[5], HOOK),
     CogData(Zone.HUB2, 1, "Very late to a rendez-vous", ELEVATOR[5], HOOK_BAG),

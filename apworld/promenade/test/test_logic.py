@@ -67,6 +67,22 @@ class TestGoal(PromenadeLogicTest):
         self.assertBeatable(True)
 
 
+class TestMuseum(PromenadeLogicTest):
+    def test_onion_pair_needs_the_space_trip(self) -> None:
+        self.give(COG_PIECE, 99)
+        onions = "Great Elevator 2 - It belongs in a museum (onions)"
+        self.assertFalse(self.can_reach_location(onions))
+        self.give("Hook")
+        self.assertFalse(self.can_reach_location(onions))
+        self.give("Bag")
+        self.assertTrue(self.can_reach_location(onions))
+
+    def test_rocket_needs_the_bag(self) -> None:
+        self.give(COG_PIECE, 99)
+        self.give("Hook")
+        self.assertFalse(self.can_reach_location("Great Elevator 2 - It belongs in a museum (rocket and bomb)"))
+
+
 class TestLocationRequirementsStandAlone(PromenadeLogicTest):
     """Location requirements must not rely on the vanilla entrance (future entrance randomization)."""
 
