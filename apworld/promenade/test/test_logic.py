@@ -80,6 +80,18 @@ class TestFinalBossLever(PromenadeLogicTest):
         self.assertTrue(final_boss.access_rule(self.multiworld.state))
 
 
+class TestPadlock(PromenadeLogicTest):
+    def test_padlock_needs_the_frosty_key(self) -> None:
+        padlock = "Great Elevator 3 - The magic padlock's mystery"
+        self.give("Hook")
+        self.give("Bag")
+        self.give(COG_PIECE, 15)  # floor 3, where the padlock is, but not Frosty footpath on floor 6
+        self.assertTrue(self.can_reach_region(ELEVATOR[3]))
+        self.assertFalse(self.can_reach_location(padlock))
+        self.give(COG_PIECE, 99 - 15)
+        self.assertTrue(self.can_reach_location(padlock))
+
+
 class TestMuseum(PromenadeLogicTest):
     def test_onion_pair_needs_no_power_up(self) -> None:
         onions = "Great Elevator 2 - It belongs in a museum (onions)"

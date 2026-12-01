@@ -192,6 +192,7 @@ CARRIED: dict[str, tuple[str, ...]] = {
     "Roasted Chicken": ("Chicken",),
     "Tomato": (f"@{ELEVATOR[3]}",),  # checked in game
     "Door": (f"@{GROTTO}", "Hook", "Bag"),  # checked in game
+    "Padlock Key": (f"@{FROSTY}", "Bag"),  # checked in game: found in Frosty footpath, needs the Bag
 }
 # Museum on elevator floor 4: each pair of pedestals spawns its own cog (BundleManager in the level28 scene),
 # so the cog id depends on the pair, not on the order the pairs are completed in.
@@ -252,7 +253,7 @@ COGS: list[CogData] = [
     CogData(Zone.HUB2, 3, "OctoRetro: Bubble Pop", "OctoRetro: Bubble Pop"),
     CogData(Zone.HUB2, 4, "Basketball for experts", ELEVATOR[6], HOOK_BAG),
     CogData(Zone.HUB2, 5, "Secret recipe", ELEVATOR[3]),
-    CogData(Zone.HUB2, 6, "The magic padlock's mystery", ELEVATOR[3], HOOK_BAG),
+    CogData(Zone.HUB2, 6, "The magic padlock's mystery", ELEVATOR[6], ("Hook", "Bag", "Padlock Key")),
     CogData(Zone.HUB2, 7, "Huge tiny house", ELEVATOR[2], HOOK_BAG),  # VERIFY (not in the prototype data)
     CogData(Zone.HUB2, 8, "OctoRetro: Basketball", "OctoRetro: Basketball"),
     CogData(Zone.HUB2, 9, "The Golem's hidden challenge", ELEVATOR[3], HOOK_BAG),
