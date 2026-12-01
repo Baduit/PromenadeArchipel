@@ -21,14 +21,3 @@ The simplest way to help is to play _Promenade_ with this Archipelago randomizer
 
 You are also welcome to open PR, vibe coded PR are ok (most of the code is already vibe coded) but that does not mean that PR won't be checked before merging.
 For the commit we follow gitmoji convention https://gitmoji.dev/
-
-## CI and the game DLLs
-The mod compiles against the game's DLLs, which cannot be published. CI uses `mod/game-refs.tar.gz.gpg`: reference assemblies (signatures only, no method bodies) of those DLLs, encrypted with the `GAME_REFS_PASSPHRASE` repository secret. Pull requests from forks cannot read that secret, so their mod build is skipped.
-
-When the game updates or the mod references a new game DLL, regenerate the file from Git Bash with the game installed:
-```bash
-GAME_REFS_PASSPHRASE='...' tools/pack-game-refs.sh
-```
-
-
-
