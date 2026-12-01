@@ -16,8 +16,8 @@ The items are the vanilla ones, shuffled across the multiworld:
 
 ## What is the goal?
 
-Defeat the final boss at the top of the Great Elevator. This requires the 5 dungeon bosses to be beaten
-(vanilla requirement) and enough cogs to reach the top floor (33 cogs = 99 pieces).
+Defeat the final boss at the top of the Great Elevator. This requires 3 of the 5 dungeon bosses to be beaten
+(their freed octopuses pull the lever in front of the final boss, as in vanilla) and enough cogs to reach the top floor (33 cogs = 99 pieces).
 
 ## What is not randomized (yet)?
 

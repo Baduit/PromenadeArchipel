@@ -67,6 +67,19 @@ class TestGoal(PromenadeLogicTest):
         self.assertBeatable(True)
 
 
+class TestFinalBossLever(PromenadeLogicTest):
+    def test_any_three_bosses_open_the_door(self) -> None:
+        from BaseClasses import ItemClassification
+        from ..data import LAIRS
+        from ..items import PromenadeItem
+
+        final_boss = self.world.get_location("Final boss")
+        for lair in LAIRS[2:]:  # the last three bosses, not the first ones
+            self.assertFalse(final_boss.access_rule(self.multiworld.state))
+            self.collect(PromenadeItem(lair.boss_event, ItemClassification.progression, None, self.player))
+        self.assertTrue(final_boss.access_rule(self.multiworld.state))
+
+
 class TestMuseum(PromenadeLogicTest):
     def test_onion_pair_needs_the_bag(self) -> None:
         self.give(COG_PIECE, 99)

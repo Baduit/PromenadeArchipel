@@ -168,7 +168,8 @@ ENTRANCES: list[EntranceData] = [
     EntranceData(JUNGLE, "Masked Demon's lair", ("Hook",)),
     EntranceData(AERIAL, "Mr Boss's lair", ("Hook", "Bag")),
     EntranceData(TROUBLESOME, "Comedian's lair", ("Hook", "Bag")),
-    # Top of the elevator -> Ultimate zone. VERIFY: assumed to open after the final boss.
+    # Top of the elevator -> Ultimate zone: the door opens once the final boss is beaten
+    # (GiantMagicDoorEnabler in the Hub2 scene watches event Hub0 24, set when the final boss dies).
     EntranceData(ELEVATOR[7], ULTIMATE, ("#Victory", "Hook", "Bag")),
     # Trials and arcades
     *[EntranceData(parent, trial, req) for trial, (parent, req) in TRIALS.items()],
@@ -407,7 +408,10 @@ POWER_UPS: dict[str, tuple[str, tuple[str, ...]]] = {
 }
 
 GOAL_REGION = ELEVATOR[7]
-GOAL_REQUIREMENT = tuple(f"#{lair.boss_event}" for lair in LAIRS)  # checked in game: all 5 octopuses freed
+# The giant lever in front of the final boss (GiantLever in the Hub2 scene, nbPoulpRequired = 3) is pulled by
+# the freed octopuses: any 3 of the 5 bosses beaten open the door. The 5-octopus lever is in the Ultimate zone.
+GOAL_BOSS_EVENTS = tuple(lair.boss_event for lair in LAIRS)
+GOAL_BOSSES_NEEDED = 3
 
 
 def is_time_attack(cog: CogData) -> bool:

@@ -47,7 +47,8 @@ All from the game files, not guessed:
   each dungeon → `PoulpLiberation_<n>` (0 Space, 1 Garden, 2 Maya, 3 AirShip, 4 Spooky).
 - **Museum**: each pair of pedestals spawns its own cog (`BundleManager` in the `level28` scene):
   onions → HUB1 8, chicken + paper plane → 14, rocket + bomb → 15, roasted chicken + tomato → 16.
-- **Final boss defeated**: `DataController.EventOccured(Hub0, 24)` (in `Akirakid_Phase2`).
+- **Final boss defeated**: `DataController.EventOccured(Hub0, 24)` (in `Akirakid_Phase2`). Its door is a
+  `GiantLever` in Hub2 that needs 3 freed octopuses (any 3 bosses). Event 24 also opens the Ultimate zone door.
 - **Requirements** (hook/bag per cog): ported from the first prototype.
 
 ## To verify in game (marked `VERIFY` in `apworld/promenade/data.py`)
@@ -57,8 +58,7 @@ Guesses are always on the strict side, so a seed should never require something 
 1. Ridge ramble → Aerial amble needs the Hook.
 2. "Huge tiny house" and "Who turned off the lights?" requirements (new, not in the prototype data).
 3. Bag portal needs the Hook to reach.
-4. Ultimate zone opens after the final boss.
-5. In the mod: Bag without Hook behaves correctly; arcades light up with the octopus item; cog counter display
+4. In the mod: Bag without Hook behaves correctly; arcades light up with the octopus item; cog counter display
    updates after receiving items.
 
 ## Next steps

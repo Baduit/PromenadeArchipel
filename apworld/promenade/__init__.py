@@ -124,9 +124,9 @@ class PromenadeWorld(World):
             if rule is not None:
                 self.get_location(loc.name).access_rule = rule
 
-        goal_rule = make_rule(self, data.GOAL_REQUIREMENT)
-        if goal_rule is not None:
-            self.get_location("Final boss").access_rule = goal_rule
+        self.get_location("Final boss").access_rule = lambda state: state.has_from_list_unique(
+            data.GOAL_BOSS_EVENTS, self.player, data.GOAL_BOSSES_NEEDED,
+        )
         self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
 
     # ----------------------------------------------------------------------------------------------- client
