@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:  # used by the release workflow
+
+permissions:
+  contents: read
+
+jobs:
+  apworld:
+    name: APWorld tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-archipelago
+
+      - name: Run tests
+        working-directory: ${{ github.workspace }}/../Archipelago
+        run: pytest -n auto worlds/promenade

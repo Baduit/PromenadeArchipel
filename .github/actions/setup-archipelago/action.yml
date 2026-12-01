@@ -1,0 +1,34 @@
+name: Set up Archipelago
+description: Clone Archipelago, put this repo's APWorld in worlds/promenade and install its dependencies.
+
+inputs:
+  archipelago-version:
+    description: Archipelago git tag to test against (keep in step with minimum_ap_version in archipelago.json)
+    default: "0.6.8"
+  python-version:
+    description: Python version
+    default: "3.12"
+
+runs:
+  using: composite
+  steps:
+    - name: Clone Archipelago ${{ inputs.archipelago-version }}
+      shell: bash
+      run: git clone --depth 1 --branch "${{ inputs.archipelago-version }}" https://github.com/ArchipelagoMW/Archipelago "$GITHUB_WORKSPACE/../Archipelago"
+
+    - name: Add the Promenade APWorld
+      shell: bash
+      run: cp -r "$GITHUB_WORKSPACE/apworld/promenade" "$GITHUB_WORKSPACE/../Archipelago/worlds/promenade"
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ github.workspace }}/../Archipelago
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r ci-requirements.txt
+        python ModuleUpdate.py --yes --force
+        python Launcher.py --update_settings  # creates host.yaml, needed by the tests
