@@ -353,13 +353,13 @@ COGS: list[CogData] = [
     CogData(Zone.FLYING_SHIP, 2, "A headless ship", AERIAL, HOOK),
     CogData(Zone.FLYING_SHIP, 3, "Defeat the angry bazookrab", AERIAL, HOOK),
     CogData(Zone.FLYING_SHIP, 4, "The trial of the paper plane", "The trial of the paper plane"),
-    # Treasure maps are found in Aerial amble, the treasure is dug up elsewhere. Checked in game: the map is not
-    # needed to dig, and Archipelago players are expected to know where the treasures are, so no requirement.
-    # If an option ever asks for the maps, the requirement would be (f"@{AERIAL}",).
-    CogData(Zone.FLYING_SHIP, 5, "X marks the spot 1", CAVE),
-    CogData(Zone.FLYING_SHIP, 6, "X marks the spot 2", SANDY),
-    CogData(Zone.FLYING_SHIP, 7, "X marks the spot 3", RIDGE),
-    CogData(Zone.FLYING_SHIP, 8, "X marks the spot 4", FROSTY),
+    # Treasure maps are found in Aerial amble, the treasure is dug up elsewhere. The map is not needed to dig, but
+    # logic expects the player to have seen it first, like most Archipelago games do with hints of this kind.
+    # Players who know where the treasures are can still get them earlier (out of logic).
+    CogData(Zone.FLYING_SHIP, 5, "X marks the spot 1", CAVE, (f"@{AERIAL}",)),
+    CogData(Zone.FLYING_SHIP, 6, "X marks the spot 2", SANDY, (f"@{AERIAL}",)),
+    CogData(Zone.FLYING_SHIP, 7, "X marks the spot 3", RIDGE, (f"@{AERIAL}",)),
+    CogData(Zone.FLYING_SHIP, 8, "X marks the spot 4", FROSTY, (f"@{AERIAL}",)),
     CogData(Zone.FLYING_SHIP, 9, "The captain's blossoms", AERIAL, HOOK_BAG),
     CogData(Zone.FLYING_SHIP, 10, "The trial of the paper plane" + TIME_ATTACK, "The trial of the paper plane"),
     # Frosty footpath
