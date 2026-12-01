@@ -37,9 +37,6 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist"
           cp build/apworlds/promenade.apworld "$GITHUB_WORKSPACE/dist/promenade.apworld"
 
-      - name: Zip the sources
-        run: git archive --format=zip --prefix="PromenadeArchipelago-$VERSION/" -o "dist/PromenadeArchipelago-$VERSION-sources.zip" "$VERSION"
-
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,5 +44,4 @@ jobs:
           gh release create "$VERSION" \
             --title "$VERSION" \
             --generate-notes \
-            dist/promenade.apworld \
-            "dist/PromenadeArchipelago-$VERSION-sources.zip"
+            dist/promenade.apworld
