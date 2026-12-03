@@ -30,4 +30,40 @@ namespace APPromenade.Patches
             return false;
         }
     }
+
+    /// <summary>
+    /// Inside the sanctuary, vanilla skips the boss fight and hides the power-up when the player already has it.
+    /// Run the fight while the location is unchecked by hiding the ability from Awake, then restore it.
+    /// </summary>
+    [HarmonyPatch(typeof(AlterKid_PowerUpProtection), "Awake")]
+    internal static class PowerUpBossFightPatch
+    {
+        private static void Prefix(AlterKid_PowerUpProtection __instance, out bool? __state)
+        {
+            __state = null;
+            var player = Global.player;
+            if (!GameBridge.Active || player == null) return;
+
+            bool isHook = __instance.powerUp.isHook;
+            if (Plugin.Client.IsLocationChecked(isHook ? LocationIds.HookPowerUp : LocationIds.BagPowerUp)) return;
+
+            if (isHook)
+            {
+                __state = player.hookEnabled;
+                player.hookEnabled = false;
+            }
+            else
+            {
+                __state = player.backpackEnabled;
+                player.backpackEnabled = false;
+            }
+        }
+
+        private static void Postfix(AlterKid_PowerUpProtection __instance, bool? __state)
+        {
+            if (__state == null || Global.player == null) return;
+            if (__instance.powerUp.isHook) Global.player.hookEnabled = __state.Value;
+            else Global.player.backpackEnabled = __state.Value;
+        }
+    }
 }
