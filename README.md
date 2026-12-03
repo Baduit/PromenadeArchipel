@@ -1,4 +1,4 @@
-# Promenade Archipelle
+# Promenade Archipel
 An Archipelago randomizer for _Promenade_
 
 It randomizes the cogs, cog pieced, the hook, bag and octopuses into an Archipelago multiworld. See https://archipelago.gg/ for more information about Archipelago itself. 
