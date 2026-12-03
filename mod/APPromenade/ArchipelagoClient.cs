@@ -77,6 +77,13 @@ namespace APPromenade
             Session.Locations.CompleteLocationChecks(locationId);
         }
 
+        /// <summary>True once the location is checked, by this client or by the server (e.g. a !collect).</summary>
+        public bool IsLocationChecked(long locationId)
+        {
+            if (_sentLocations.Contains(locationId)) return true;
+            return Session != null && Session.Locations.AllLocationsChecked.Contains(locationId);
+        }
+
         public void SendGoal()
         {
             if (!Connected || _goalSent) return;
