@@ -17,6 +17,23 @@ The items are the vanilla ones, shuffled across the multiworld:
 The Hook is always placed early (sphere 1), since most of the game needs it. With `early_hook: own_world` it is
 also in your own game instead of anywhere in the multiworld.
 
+## Room randomization
+
+With the `room_randomization` option, the doors between rooms are shuffled: the pillow holes of the Great Elevator
+floors, the trial doors and the boss lair doors. Doors stay two-way: going back through the door you came out of
+takes you back where you were.
+
+- `same_kind`: elevator doors lead to worlds, trial doors to trials, lair doors to lairs.
+- `mixed`: any of these doors can lead to any world, trial or lair.
+
+The door of Great Elevator floor 1 always leads to Sandy stroll, Verdant voyage or Jungle jaunt, so there is
+something to do at the start.
+
+Transitions that are part of the game's design are never shuffled: the elevator floors, the spaceship between
+Sandy stroll and Cosmic cruise (and the Cosmic cruise trial and lair, reached by flying), the paths between a world
+and its sub-world, the arcades, the power-up sanctuaries and the Ultimate zone. After a boss, the freed octopus
+still sends you back next to that lair's vanilla door.
+
 ## What is the goal?
 
 Defeat the final boss at the top of the Great Elevator. This requires 3 of the 5 dungeon bosses to be beaten
@@ -26,4 +43,4 @@ Defeat the final boss at the top of the Great Elevator. This requires 3 of the 5
 
 - Carried objects (chicken, paper plane, bomb, rocket, onions, tomato, door) stay where they are.
 - The 5 Ultimate trials cogs keep their vanilla cog: their machines need every cog of the game.
-- Entrances are vanilla.
+- Entrances are vanilla unless `room_randomization` is on.
