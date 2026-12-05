@@ -11,7 +11,7 @@ from .items import (
     OCTOPUSES, PromenadeItem,
 )
 from .locations import LOCATION_NAME_GROUPS, LOCATION_NAME_TO_ID, LOCATION_TABLE, PromenadeLocation
-from .options import PromenadeOptions
+from .options import EarlyHook, PromenadeOptions
 from .rules import make_rule, register_indirect_conditions
 
 WORLD_VERSION = "0.1.2"
@@ -49,6 +49,13 @@ class PromenadeWorld(World):
 
     origin_region_name = data.MENU
     topology_present = True
+
+    def generate_early(self) -> None:
+        # Without it, fill often runs out of early locations (the start has 3 cogs, most of the game needs the Hook).
+        if self.options.early_hook == EarlyHook.option_own_world:
+            self.multiworld.local_early_items[self.player][HOOK] = 1
+        else:
+            self.multiworld.early_items[self.player][HOOK] = 1
 
     # ----------------------------------------------------------------------------------------------- regions
     def create_regions(self) -> None:

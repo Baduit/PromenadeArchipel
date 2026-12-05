@@ -14,6 +14,9 @@ The items are the vanilla ones, shuffled across the multiworld:
   (Tennis, The invaders, Brick break, Bubble Pop, Basketball). In the base game they light up when you beat the
   matching boss.
 
+The Hook is always placed early (sphere 1), since most of the game needs it. With `early_hook: own_world` it is
+also in your own game instead of anywhere in the multiworld.
+
 ## What is the goal?
 
 Defeat the final boss at the top of the Great Elevator. This requires 3 of the 5 dungeon bosses to be beaten
