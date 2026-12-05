@@ -14,6 +14,18 @@ When the game updates or the mod references a new game DLL, regenerate the file 
 GAME_REFS_PASSPHRASE='...' tools/pack-game-refs.sh
 ```
 
+## Door data (room randomization)
+
+`mod/APPromenade/DoorTable.cs` is generated from the game scenes by `tools/dump_doors.py`, which needs UnityPy and the game installed:
+
+```bash
+pip install UnityPy TypeTreeGeneratorAPI
+python tools/dump_doors.py > doors.tsv      # every teleport of every scene, to find doors
+python tools/dump_doors.py --table          # regenerate DoorTable.cs
+```
+
+Door keys are shared between `DOORS` in `apworld/promenade/data.py` and `DOOR_OBJECTS` in the tool, which lists the teleport objects of each door side. Regenerate the table when either changes or when the game updates.
+
 ## Releasing
 
 Push a `major.minor.patch` tag. It must match `world_version` in `apworld/promenade/archipelago.json` and `Version` in `mod/APPromenade/Plugin.cs`. The release gets `promenade.apworld` and `APPromenade.zip`.
