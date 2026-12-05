@@ -72,9 +72,7 @@ class PromenadeWorld(World):
         )
 
         for entrance in data.ENTRANCES:
-            self.get_region(entrance.start).connect(
-                self.get_region(entrance.end), f"{entrance.start} -> {entrance.end}",
-            )
+            self.get_region(entrance.start).connect(self.get_region(entrance.end), entrance.entrance_name)
 
     # ----------------------------------------------------------------------------------------------- items
     def create_item(self, name: str) -> PromenadeItem:
@@ -113,7 +111,7 @@ class PromenadeWorld(World):
     # ----------------------------------------------------------------------------------------------- rules
     def set_rules(self) -> None:
         for entrance_data in data.ENTRANCES:
-            entrance = self.get_entrance(f"{entrance_data.start} -> {entrance_data.end}")
+            entrance = self.get_entrance(entrance_data.entrance_name)
             rule = make_rule(self, entrance_data.requirement)
             if rule is not None:
                 entrance.access_rule = rule
@@ -123,6 +121,10 @@ class PromenadeWorld(World):
             rule = make_rule(self, loc.requirement)
             if rule is not None:
                 self.get_location(loc.name).access_rule = rule
+        for lair in data.LAIRS:
+            rule = make_rule(self, data.ROOM_REQUIREMENTS.get(lair.region, ()))
+            if rule is not None:
+                self.get_location(lair.boss_event).access_rule = rule
 
         self.get_location("Final boss").access_rule = lambda state: state.has_from_list_unique(
             data.GOAL_BOSS_EVENTS, self.player, data.GOAL_BOSSES_NEEDED,
