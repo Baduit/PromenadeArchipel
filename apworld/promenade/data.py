@@ -160,7 +160,7 @@ ENTRANCES: list[EntranceData] = [
     EntranceData(SANDY, COSMIC, ("Hook",)), EntranceData(COSMIC, SANDY),
     EntranceData(VERDANT, CANOPY, ("Hook",)), EntranceData(CANOPY, VERDANT),
     EntranceData(JUNGLE, GROTTO), EntranceData(GROTTO, JUNGLE),
-    EntranceData(RIDGE, AERIAL, ("Hook",)), EntranceData(AERIAL, RIDGE),  # VERIFY: summit needs hook
+    EntranceData(RIDGE, AERIAL, ("Hook",)), EntranceData(AERIAL, RIDGE),
     EntranceData(FROSTY, TROUBLESOME), EntranceData(TROUBLESOME, FROSTY),
     # Lairs
     EntranceData(COSMIC, "Elder King's lair", ("Hook",)),
@@ -331,7 +331,7 @@ COGS: list[CogData] = [
     CogData(Zone.MOLE_TUNNELS, 5, "Obstructed ceiling", GROTTO),
     CogData(Zone.MOLE_TUNNELS, 6, "Door to door", GROTTO),
     CogData(Zone.MOLE_TUNNELS, 7, "The trial of the spitty-plants", "The trial of the spitty-plants"),
-    CogData(Zone.MOLE_TUNNELS, 8, "Who turned off the lights?", GROTTO, HOOK_BAG),  # VERIFY (not in the prototype data)
+    CogData(Zone.MOLE_TUNNELS, 8, "Who turned off the lights?", GROTTO, HOOK),
     CogData(Zone.MOLE_TUNNELS, 9, "Mission: sneaky robbery", GROTTO, HOOK),
     CogData(Zone.MOLE_TUNNELS, 10, "The trial of the spitty-plants" + TIME_ATTACK, "The trial of the spitty-plants"),
     # Ridge ramble
@@ -404,7 +404,7 @@ BOSS_COG_NAMES: dict[Zone, str] = {
 # Power-up portals on the elevator (DestroySelfIfPowerUpWasObtained in Hub2).
 POWER_UPS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Great Elevator - Hook power-up": (ELEVATOR[2], ()),
-    "Great Elevator - Bag power-up": (ELEVATOR[6], ("Hook",)),  # VERIFY: the hook may not be needed to reach it
+    "Great Elevator - Bag power-up": (ELEVATOR[6], ("Hook",)),
 }
 
 GOAL_REGION = ELEVATOR[7]
