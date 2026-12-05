@@ -17,3 +17,5 @@ GAME_REFS_PASSPHRASE='...' tools/pack-game-refs.sh
 ## Releasing
 
 Push a `major.minor.patch` tag. It must match `world_version` in `apworld/promenade/archipelago.json` and `Version` in `mod/APPromenade/Plugin.cs`. The release gets `promenade.apworld` and `APPromenade.zip`.
+
+`python tools/bump_version.py x.y.z` updates those versions, commits them and creates the tag, then prints the push command.
