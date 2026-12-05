@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from BaseClasses import ItemClassification, Region, Tutorial
+from BaseClasses import CollectionState, Entrance, EntranceType, ItemClassification, Region, Tutorial
+from entrance_rando import disconnect_entrance_for_randomization, randomize_entrances
 from worlds.AutoWorld import WebWorld, World
 
 from . import data
@@ -11,12 +12,18 @@ from .items import (
     OCTOPUSES, PromenadeItem,
 )
 from .locations import LOCATION_NAME_GROUPS, LOCATION_NAME_TO_ID, LOCATION_TABLE, PromenadeLocation
-from .options import EarlyHook, PromenadeOptions
+from .options import EarlyHook, PromenadeOptions, RoomRandomization
 from .rules import make_rule, register_indirect_conditions
 
 WORLD_VERSION = "0.1.2"
 # 7 randomized full cogs (21 pieces) + 100 pieces = 121 >= 99 needed for the top floor.
 PROGRESSION_COG_PIECES = 100
+FIRST_FLOOR_DOOR = "elevator1_floor_door"
+FIRST_FLOOR_WORLDS = ("sandy_floor_door", "verdant_floor_door", "jungle_floor_door")
+# Floor 5 needs 19 cogs (57 pieces). Seeds that failed to fill had at most 50 locations under it with the Hook and the
+# 36 pieces of floor 4; the others have about 94 (measured on 400 mixed seeds).
+MIN_LOCATIONS_BELOW_FLOOR_5 = 55
+DOOR_SHUFFLE_ATTEMPTS = 20
 
 
 class PromenadeWebWorld(WebWorld):
@@ -49,6 +56,9 @@ class PromenadeWorld(World):
 
     origin_region_name = data.MENU
     topology_present = True
+
+    # Exit key -> key of the door it leads to (only for shuffled doors), sent to the mod in slot data.
+    door_pairings: dict[str, str]
 
     def generate_early(self) -> None:
         # Without it, fill often runs out of early locations (the start has 3 cogs, most of the game needs the Hook).
@@ -138,9 +148,72 @@ class PromenadeWorld(World):
         )
         self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
 
+    # ----------------------------------------------------------------------------------------------- doors
+    def connect_entrances(self) -> None:
+        self.door_pairings = {}
+        mode = self.options.room_randomization.value
+        if mode == RoomRandomization.option_off:
+            return
+
+        # Group of a door side: 2 * kind + (0 outer, 1 inner). Outer sides always lead to inner sides, so rooms
+        # stay inside and two dead ends never face each other.
+        key_by_name: dict[str, str] = {}
+        exits = []
+        for door in data.DOORS:
+            for side, (name, key) in enumerate(((door.outer_name, door.outer_key), (door.inner_name, door.inner_key))):
+                entrance = self.get_entrance(name)
+                entrance.randomization_type = EntranceType.TWO_WAY
+                entrance.randomization_group = 2 * door.kind + side
+                key_by_name[name] = key
+                exits.append(entrance)
+
+        kinds = list(data.DoorKind)
+        if mode == RoomRandomization.option_same_kind:
+            lookup = {2 * k + side: [2 * k + 1 - side] for k in kinds for side in (0, 1)}
+        else:
+            lookup = {2 * k + side: [2 * other + 1 - side for other in kinds] for k in kinds for side in (0, 1)}
+
+        # Shuffle again while too few locations are below floor 5: the elevator then asks for more cogs than the
+        # floors under it can hold, and fill fails (it happens when floors 3 to 6 all lead to trials and lairs).
+        for _attempt in range(DOOR_SHUFFLE_ATTEMPTS):
+            pairings = self.shuffle_doors(exits, lookup)
+            if self.locations_below_floor_5() >= MIN_LOCATIONS_BELOW_FLOOR_5:
+                break
+
+        for exit_name, target_name in pairings:
+            self.door_pairings[key_by_name[exit_name]] = key_by_name[target_name]
+            self.multiworld.spoiler.set_entrance(exit_name, target_name, "entrance", self.player)
+
+    def shuffle_doors(self, exits: list[Entrance], lookup: dict[int, list[int]]) -> list[tuple[str, str]]:
+        for entrance in exits:
+            if entrance.connected_region:
+                disconnect_entrance_for_randomization(entrance)
+
+        # Floor 1 is reached with the 3 cogs of the start, so its door leads to a world with enough cogs that need
+        # nothing (not Frosty footpath nor Ridge ramble), or there are too few early locations to fill. It is placed
+        # before the shuffle: the entrance randomizer does not plan ahead for one door with fewer choices.
+        first_floor = self.random.choice([door for door in data.DOORS if door.inner_key in FIRST_FLOOR_WORLDS])
+        elevator1 = next(door for door in data.DOORS if door.outer_key == FIRST_FLOOR_DOOR)
+        pairings = [(elevator1.outer_name, first_floor.inner_name), (first_floor.inner_name, elevator1.outer_name)]
+        for exit_name, target_name in pairings:
+            target = next(e for e in self.get_entrance(target_name).parent_region.entrances
+                          if e.name == target_name and e.parent_region is None)
+            target.connected_region.entrances.remove(target)
+            self.get_entrance(exit_name).connect(target.connected_region)
+
+        return pairings + randomize_entrances(self, True, lookup).pairings
+
+    def locations_below_floor_5(self) -> int:
+        state = CollectionState(self.multiworld)
+        state.collect(self.create_item(HOOK), True)
+        for _ in range(3 * data.ELEVATOR_COGS_CUMULATIVE[3]):
+            state.collect(self.create_item(COG_PIECE), True)
+        return sum(location.can_reach(state) for location in self.get_locations() if location.address is not None)
+
     # ----------------------------------------------------------------------------------------------- client
     def fill_slot_data(self) -> Mapping[str, Any]:
         return {
             "world_version": WORLD_VERSION,
-            **self.options.as_dict("death_link"),
+            **self.options.as_dict("room_randomization", "death_link"),
+            "doors": self.door_pairings,
         }
