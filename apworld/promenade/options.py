@@ -10,6 +10,24 @@ class PromenadeDeathLink(DeathLink):
     """
 
 
+class RoomRandomization(Choice):
+    """
+    Shuffle the doors between rooms: the pillow holes of the Great Elevator floors, the trial doors and the boss lair
+    doors. Every door stays two-way: going back through the door you came out of takes you back where you were.
+    Transitions that are part of the game's design are never shuffled (elevator floors, the spaceship, the Cosmic
+    cruise trial and lair, the paths between a world and its sub-world, arcades, power-up sanctuaries).
+
+    off: vanilla doors.
+    same_kind: elevator doors lead to worlds, trial doors to trials, lair doors to lairs.
+    mixed: any door can lead to any world, trial or lair.
+    """
+    display_name = "Room Randomization"
+    option_off = 0
+    option_same_kind = 1
+    option_mixed = 2
+    default = 0
+
+
 class EarlyHook(Choice):
     """
     The Hook is always placed early: most of the game needs it, and the start of the game has very few locations.
@@ -25,8 +43,8 @@ class EarlyHook(Choice):
 
 @dataclass
 class PromenadeOptions(PerGameCommonOptions):
-    # v1 keeps the vanilla item pool, so there are no pool-changing options yet.
     # Ideas for later: exclude time attacks / hard challenges (needs filler items so the pool still balances),
-    # goal choice, entrance randomization.
+    # goal choice.
+    room_randomization: RoomRandomization
     early_hook: EarlyHook
     death_link: PromenadeDeathLink
