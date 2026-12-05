@@ -4,7 +4,9 @@ from typing import NamedTuple
 
 from BaseClasses import Location
 
-from .data import BOSS_COG_NAMES, COGS, FULL_COGS, LAIR_BY_ZONE, LAIRS, POWER_UPS, ZONE_BOOK_NAME, Zone
+from .data import (
+    BOSS_COG_NAMES, COGS, FULL_COGS, LAIR_BY_ZONE, LAIRS, POWER_UPS, ROOM_REQUIREMENTS, ZONE_BOOK_NAME, Zone,
+)
 from .items import GAME
 
 # Location id scheme (the game mod uses the same formulas, keep them in sync with mod/APPromenade/LocationIds.cs):
@@ -48,7 +50,8 @@ def _build_table() -> list[LocationData]:
         table.append(LocationData(
             f"{lair.region} - Octopus freed", LIBERATION_BASE + lair.liberation_index, lair.region, (),
         ))
-    return table
+    # Trials and lairs can be entered through any door once rooms are shuffled: their door requirement applies inside.
+    return [loc._replace(requirement=ROOM_REQUIREMENTS.get(loc.region, ()) + loc.requirement) for loc in table]
 
 
 LOCATION_TABLE: list[LocationData] = _build_table()
