@@ -48,6 +48,7 @@ namespace APPromenade
             if (result is LoginSuccessful success)
             {
                 SlotData = success.SlotData ?? new Dictionary<string, object>();
+                DoorState.Load(SlotData);
                 _sentLocations.Clear();
                 foreach (var id in Session.Locations.AllLocationsChecked) _sentLocations.Add(id);
                 _goalSent = false;
