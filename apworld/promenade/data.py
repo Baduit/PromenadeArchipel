@@ -112,7 +112,7 @@ TRIALS: dict[str, tuple[str, tuple[str, ...]]] = {
     "The trial of the experts": (ELEVATOR[3], ("Bomb",)),
     "The trial of the cannons": (SANDY, ()),
     "The trial of the rockets": (COSMIC, ("Hook",)),
-    "The trial of the thorns": (VERDANT, ()),
+    "The trial of the thorns": (VERDANT, ("Hook", )),
     "The trial of the ziplines": (CANOPY, ("Hook",)),
     "The trial of the chimpanzips": (JUNGLE, ("Hook",)),
     "The trial of the spitty-plants": (GROTTO, ()),
