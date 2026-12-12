@@ -354,7 +354,7 @@ COGS: list[CogData] = [
     # Cosmic cruise
     CogData(Zone.SPACE, 0, "Da Pinchi's \"Starry sky\"", COSMIC, HOOK),
     CogData(Zone.SPACE, 1, "A bucketful of urchins", COSMIC, HOOK),
-    CogData(Zone.SPACE, 2, "To infinity and beyond", SANDY),
+    CogData(Zone.SPACE, 2, "To infinity and beyond", SANDY, HOOK),
     CogData(Zone.SPACE, 3, "Run, jump and duck", COSMIC, HOOK),
     CogData(Zone.SPACE, 4, "The trial of the rockets", "The trial of the rockets"),
     CogData(Zone.SPACE, 5, "Zero gravity basketball", COSMIC, HOOK),
