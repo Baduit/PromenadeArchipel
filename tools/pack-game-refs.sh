@@ -23,6 +23,7 @@ REFS=(
   UnityEngine.IMGUIModule.dll
   UnityEngine.TextRenderingModule.dll
   UnityEngine.AnimationModule.dll
+  UnityEngine.Physics2DModule.dll
   UnityEngine.InputLegacyModule.dll
   Unity.InputSystem.dll
   Newtonsoft.Json.dll
