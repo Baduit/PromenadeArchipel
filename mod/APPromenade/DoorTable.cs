@@ -12,13 +12,30 @@ namespace APPromenade
         /// <summary>Where the player lands when entering through this door side, and the scenes to load for it.</summary>
         public readonly Vector3 Arrival;
         public readonly SceneIndex[] ArrivalScenes;
+        /// <summary>Jump out of a pillow hole on arrival (x and y velocity, zero for none), and the facing it forces.</summary>
+        public readonly Vector2 ArrivalLaunch;
+        public readonly int ArrivalFacing;
+        /// <summary>Arrival settings of the teleport that leads there in vanilla (TeleportPoint fields).</summary>
+        public readonly bool FreeCameraOnArrival, LockPlayerAfterTransition, GroundedOnArrival;
+        public readonly float ZoomValueIfFreeCamOnArrival;
+        public readonly int SetFacingDirection;
 
-        public DoorInfo(SceneIndex scene, Vector2[] positions, Vector3 arrival, SceneIndex[] arrivalScenes)
+        public DoorInfo(SceneIndex scene, Vector2[] positions, Vector3 arrival, SceneIndex[] arrivalScenes,
+                        Vector2 arrivalLaunch, int arrivalFacing, bool freeCameraOnArrival,
+                        bool lockPlayerAfterTransition, bool groundedOnArrival, float zoomValueIfFreeCamOnArrival,
+                        int setFacingDirection)
         {
             Scene = scene;
             Positions = positions;
             Arrival = arrival;
             ArrivalScenes = arrivalScenes;
+            ArrivalLaunch = arrivalLaunch;
+            ArrivalFacing = arrivalFacing;
+            FreeCameraOnArrival = freeCameraOnArrival;
+            LockPlayerAfterTransition = lockPlayerAfterTransition;
+            GroundedOnArrival = groundedOnArrival;
+            ZoomValueIfFreeCamOnArrival = zoomValueIfFreeCamOnArrival;
+            SetFacingDirection = setFacingDirection;
         }
     }
 
@@ -28,124 +45,156 @@ namespace APPromenade
         {
             // SceneContent/Atolls/Atoll_1/LeftPart/PillowHolePackage/TeleportPoint
             ["elevator1_floor_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3730.9f, -3200.2f) },
-                new Vector3(-3731.341f, -3205.242f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3731.341f, -3205.242f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(22.0f, 42.0f), 1, true, true, false, 0.0f, 1),
             // SceneContent/Respawn/TinyPillowPackage/TeleportPoint
             ["sandy_floor_door"] = new DoorInfo(SceneIndex.TheBeach, new[] { new Vector2(125.0f, -33.1f) },
-                new Vector3(124.830f, -35.500f, 0.000f), new[] { SceneIndex.TheBeach }),
+                new Vector3(124.830f, -35.500f, 0.000f), new[] { SceneIndex.TheBeach },
+                new Vector2(10.0f, 32.0f), 1, true, false, false, 0.0f, 0),
             // SceneContent/Atolls/Atoll_2/RightPart/PillowHolePackage (1)/TeleportPoint
             ["elevator3_floor_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3332.5f, -2916.4f) },
-                new Vector3(-3331.687f, -2921.523f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3331.687f, -2921.523f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(22.0f, 42.0f), -1, true, true, false, 0.0f, -1),
             // SceneContent/FirstIsle/TinyPillowPackage/TeleportPoint
             ["verdant_floor_door"] = new DoorInfo(SceneIndex.TheGarden, new[] { new Vector2(2596.9f, -12.3f) },
-                new Vector3(2596.530f, -14.890f, 0.000f), new[] { SceneIndex.TheGarden }),
+                new Vector3(2596.530f, -14.890f, 0.000f), new[] { SceneIndex.TheGarden },
+                new Vector2(10.0f, 32.0f), -1, true, false, false, 0.0f, 0),
             // SceneContent/Atolls/Atoll_3/RightPart/PillowHolePackage (1)/TeleportPoint
             ["elevator4_floor_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3398.9f, -2730.1f) },
-                new Vector3(-3397.880f, -2735.310f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3397.880f, -2735.310f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(23.0f, 43.0f), -1, true, true, false, 0.0f, -1),
             // SceneContent/MiddlePart/TinyPillowPackage/TeleportPoint
             ["jungle_floor_door"] = new DoorInfo(SceneIndex.MayaLand, new[] { new Vector2(-4505.9f, -2669.5f) },
-                new Vector3(-4506.250f, -2672.110f, 0.000f), new[] { SceneIndex.MayaLand }),
+                new Vector3(-4506.250f, -2672.110f, 0.000f), new[] { SceneIndex.MayaLand },
+                new Vector2(10.0f, 32.0f), 1, true, false, false, 0.0f, 0),
             // SceneContent/Atolls/Atoll_4/RightPart/PillowHolePackage (3)/TeleportPoint
             ["elevator5_floor_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3403.3f, -2580.7f) },
-                new Vector3(-3401.942f, -2585.748f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3401.942f, -2585.748f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(23.0f, 43.0f), -1, true, true, false, 0.0f, -1),
             // SceneContent/Bottom/TinyPillowPackage/TeleportPoint
             ["ridge_floor_door"] = new DoorInfo(SceneIndex.Mountain_Bottom, new[] { new Vector2(-2720.1f, 844.1f) },
-                new Vector3(-2720.240f, 841.570f, 0.000f), new[] { SceneIndex.Mountain_Bottom }),
+                new Vector3(-2720.240f, 841.570f, 0.000f), new[] { SceneIndex.Mountain_Bottom },
+                new Vector2(10.0f, 32.0f), -1, true, false, false, 0.0f, 0),
             // SceneContent/Atolls/Atoll_5/RightPart/PillowHolePackage (3)/TeleportPoint
             ["elevator6_floor_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3341.2f, -2342.0f) },
-                new Vector3(-3340.929f, -2347.112f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3340.929f, -2347.112f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(23.0f, 43.0f), -1, true, true, false, 0.0f, -1),
             // SceneContent/MiddlePart/TinyPillowPackage/TeleportPoint
             ["frosty_floor_door"] = new DoorInfo(SceneIndex.FrozenLand, new[] { new Vector2(5695.1f, 17971.6f) },
-                new Vector3(5694.710f, 17969.091f, 0.000f), new[] { SceneIndex.FrozenLand }),
+                new Vector3(5694.710f, 17969.091f, 0.000f), new[] { SceneIndex.FrozenLand },
+                new Vector2(10.0f, 32.0f), 1, true, false, false, 0.0f, 0),
             // SceneContent/Atolls/Atoll_1/MiddlePart/MagicDoor
             ["swift_movement_trial_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3597.0f, -3176.5f) },
-                new Vector3(-3597.008f, -3175.216f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3597.008f, -3175.216f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 18.0f, 0),
             // SceneContent/Part_0/MagicDoor_Inside (1) | SceneContent/Part_Final/MagicDoor_Inside
             ["swift_movement_trial_exit"] = new DoorInfo(SceneIndex.Hub_Trial_1, new[] { new Vector2(-4753.4f, -4862.9f), new Vector2(-3941.6f, -4815.2f) },
-                new Vector3(-4753.472f, -4862.966f, 167.305f), new[] { SceneIndex.Hub_Trial_1 }),
+                new Vector3(-4753.472f, -4862.966f, 167.305f), new[] { SceneIndex.Hub_Trial_1 },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/Atolls/Atoll_2/RightPart/MagicDoor
             ["slinghop_trial_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3450.5f, -2894.2f) },
-                new Vector3(-3450.414f, -2892.788f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3450.414f, -2892.788f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/Part_0/MagicDoor_Inside (1) | SceneContent/Part_6/MagicDoor_Inside
             ["slinghop_trial_exit"] = new DoorInfo(SceneIndex.Hub_Trial_2, new[] { new Vector2(-4753.5f, -4855.0f), new Vector2(-3969.4f, -4556.3f) },
-                new Vector3(-4753.472f, -4855.008f, 167.305f), new[] { SceneIndex.Hub_Trial_2 }),
+                new Vector3(-4753.472f, -4855.008f, 167.305f), new[] { SceneIndex.Hub_Trial_2 },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/Atolls/Atoll_2/LeftPart/MagicDoor
             ["experts_trial_door"] = new DoorInfo(SceneIndex.Hub2, new[] { new Vector2(-3718.6f, -2984.1f) },
-                new Vector3(-3718.584f, -2982.472f, 0.000f), new[] { SceneIndex.Hub2 }),
+                new Vector3(-3718.584f, -2982.472f, 0.000f), new[] { SceneIndex.Hub2 },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/Part_0/MagicDoor_Inside (1) | SceneContent/Part_Final/MagicDoor_Inside
             ["experts_trial_exit"] = new DoorInfo(SceneIndex.Hub_Trial_3, new[] { new Vector2(-4753.4f, -4855.0f), new Vector2(-3932.7f, -4582.9f) },
-                new Vector3(-4753.472f, -4854.956f, 167.305f), new[] { SceneIndex.Hub_Trial_3 }),
+                new Vector3(-4753.472f, -4854.956f, 167.305f), new[] { SceneIndex.Hub_Trial_3 },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/LightHouse/MagicDoor
             ["cannons_trial_door"] = new DoorInfo(SceneIndex.TheBeach, new[] { new Vector2(-72.6f, -38.9f) },
-                new Vector3(-72.598f, -36.774f, 0.000f), new[] { SceneIndex.TheBeach }),
+                new Vector3(-72.598f, -36.774f, 0.000f), new[] { SceneIndex.TheBeach },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/MagicDoor_Inside | SceneContent/MagicDoor_Inside (1)
             ["cannons_trial_exit"] = new DoorInfo(SceneIndex.TheBeach_InsideLightHouse, new[] { new Vector2(-195.8f, -464.4f), new Vector2(316.0f, -392.5f) },
-                new Vector3(-195.578f, -464.368f, 0.000f), new[] { SceneIndex.TheBeach_InsideLightHouse }),
+                new Vector3(-195.578f, -464.368f, 0.000f), new[] { SceneIndex.TheBeach_InsideLightHouse },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/SleepyRock_Isle/MagicDoor
             ["thorns_trial_door"] = new DoorInfo(SceneIndex.TheGarden, new[] { new Vector2(2362.3f, 43.6f) },
-                new Vector3(2362.254f, 44.398f, 0.000f), new[] { SceneIndex.TheGarden }),
+                new Vector3(2362.254f, 44.398f, 0.000f), new[] { SceneIndex.TheGarden },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/Part_0/Ground/MagicDoor_Inside | SceneContent/Part_Final/Ground/MagicDoor_Inside (2)
             ["thorns_trial_exit"] = new DoorInfo(SceneIndex.TheGarden_Trial, new[] { new Vector2(1583.0f, -277.8f), new Vector2(2640.6f, -558.0f) },
-                new Vector3(1582.997f, -276.952f, 0.000f), new[] { SceneIndex.TheGarden_Trial }),
+                new Vector3(1582.997f, -276.952f, 0.000f), new[] { SceneIndex.TheGarden_Trial },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/Hangers/MagicDoor
             ["ziplines_trial_door"] = new DoorInfo(SceneIndex.TreeHouses, new[] { new Vector2(2612.9f, 282.0f) },
-                new Vector3(2612.810f, 284.232f, 0.000f), new[] { SceneIndex.TreeHouses }),
+                new Vector3(2612.810f, 284.232f, 0.000f), new[] { SceneIndex.TreeHouses },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/Part_0/MagicDoor_Inside | SceneContent/Part_Final/MagicDoor_Inside (1)
             ["ziplines_trial_exit"] = new DoorInfo(SceneIndex.TreeHouses_Trial, new[] { new Vector2(1945.9f, 825.5f), new Vector2(2783.9f, 826.7f) },
-                new Vector3(1945.977f, 826.269f, 0.000f), new[] { SceneIndex.TreeHouses_Trial }),
+                new Vector3(1945.977f, 826.269f, 0.000f), new[] { SceneIndex.TreeHouses_Trial },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/MayanStructure/MagicDoor
             ["chimpanzips_trial_door"] = new DoorInfo(SceneIndex.MayaLand, new[] { new Vector2(-4272.3f, -2585.3f) },
-                new Vector3(-4272.292f, -2584.280f, 0.000f), new[] { SceneIndex.MayaLand }),
+                new Vector3(-4272.292f, -2584.280f, 0.000f), new[] { SceneIndex.MayaLand },
+                new Vector2(0.0f, 0.0f), 0, false, false, true, 0.0f, 0),
             // SceneContent/Part_0/MagicDoor_Inside (1) | SceneContent/Part_Final/MagicDoor_Inside (2)
             ["chimpanzips_trial_exit"] = new DoorInfo(SceneIndex.MayaLand_Trial, new[] { new Vector2(-4502.4f, -2147.9f), new Vector2(-3725.2f, -1683.8f) },
-                new Vector3(-4502.423f, -2146.664f, 167.305f), new[] { SceneIndex.MayaLand_Trial }),
+                new Vector3(-4502.423f, -2146.664f, 167.305f), new[] { SceneIndex.MayaLand_Trial },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/ToTheMoleArea/MagicDoor
             ["spitty_plants_trial_door"] = new DoorInfo(SceneIndex.MoleTunnels, new[] { new Vector2(-4501.3f, -3035.3f) },
-                new Vector3(-4501.268f, -3032.932f, 0.000f), new[] { SceneIndex.MoleTunnels }),
+                new Vector3(-4501.268f, -3032.932f, 0.000f), new[] { SceneIndex.MoleTunnels },
+                new Vector2(0.0f, 0.0f), 0, false, false, true, 0.0f, 0),
             // SceneContent/Part_/MagicDoor_Inside (1) | SceneContent/Part_Final/MagicDoor_Inside (1)
             ["spitty_plants_trial_exit"] = new DoorInfo(SceneIndex.MoleTunnels_Trial, new[] { new Vector2(-6076.0f, -3327.8f), new Vector2(-5344.6f, -3152.0f) },
-                new Vector3(-6075.936f, -3327.600f, 167.305f), new[] { SceneIndex.MoleTunnels_Trial }),
+                new Vector3(-6075.936f, -3327.600f, 167.305f), new[] { SceneIndex.MoleTunnels_Trial },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/SceneContent_Summit/Summit/MagicDoor
             ["vertiginous_heights_trial_door"] = new DoorInfo(SceneIndex.Mountain_Summit, new[] { new Vector2(287.5f, 1755.4f) },
-                new Vector3(287.620f, 1756.352f, 0.000f), new[] { SceneIndex.Mountain_Summit }),
+                new Vector3(287.620f, 1756.352f, 0.000f), new[] { SceneIndex.Mountain_Summit },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/MagicDoor_Inside (2) | SceneContent/MagicDoor_Inside (3)
             ["vertiginous_heights_trial_exit"] = new DoorInfo(SceneIndex.Mountain_Trial, new[] { new Vector2(-4176.7f, 2686.2f), new Vector2(-4063.2f, 3035.1f) },
-                new Vector3(-4176.540f, 2685.588f, 0.000f), new[] { SceneIndex.Mountain_Trial }),
+                new Vector3(-4176.540f, 2685.588f, 0.000f), new[] { SceneIndex.Mountain_Trial },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // FlyingPaperBoat/MagicDoor
             ["paper_plane_trial_door"] = new DoorInfo(SceneIndex.Mountain_Summit, new[] { new Vector2(28.6f, 1965.2f) },
-                new Vector3(28.672f, 1967.781f, 0.000f), new[] { SceneIndex.Mountain_Summit }),
+                new Vector3(28.672f, 1967.781f, 0.000f), new[] { SceneIndex.Mountain_Summit },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/Part_0/MagicDoor_Inside (1) | SceneContent/Part_Final/MagicDoor_Inside (2)
             ["paper_plane_trial_exit"] = new DoorInfo(SceneIndex.AirShip_Trial, new[] { new Vector2(-615.2f, 2505.8f), new Vector2(417.7f, 2640.3f) },
-                new Vector3(-615.118f, 2506.701f, 0.000f), new[] { SceneIndex.AirShip_Trial }),
+                new Vector3(-615.118f, 2506.701f, 0.000f), new[] { SceneIndex.AirShip_Trial },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/LeftMountain/MagicDoor
             ["snowballs_trial_door"] = new DoorInfo(SceneIndex.FrozenLand, new[] { new Vector2(5508.8f, 18100.1f) },
-                new Vector3(5508.726f, 18102.299f, 0.000f), new[] { SceneIndex.FrozenLand }),
+                new Vector3(5508.726f, 18102.299f, 0.000f), new[] { SceneIndex.FrozenLand },
+                new Vector2(0.0f, 0.0f), 0, false, false, true, 0.0f, 0),
             // SceneContent/Part_0/MagicDoor_Inside (1) | SceneContent/Part_Final/MagicDoor_Inside (2)
             ["snowballs_trial_exit"] = new DoorInfo(SceneIndex.FrozenLand_Trial, new[] { new Vector2(5211.1f, 17141.2f), new Vector2(5818.1f, 17377.3f) },
-                new Vector3(5211.150f, 17141.878f, 0.000f), new[] { SceneIndex.FrozenLand_Trial }),
+                new Vector3(5211.150f, 17141.878f, 0.000f), new[] { SceneIndex.FrozenLand_Trial },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 1),
             // SceneContent/DungeonEntrance/AncientDungeonDoor/TeleportPoint
             ["golem_lair_door"] = new DoorInfo(SceneIndex.TheGarden, new[] { new Vector2(2087.3f, 29.2f) },
-                new Vector3(2087.332f, 27.721f, 0.000f), new[] { SceneIndex.TheGarden }),
+                new Vector3(2087.332f, 27.721f, 0.000f), new[] { SceneIndex.TheGarden },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 18.0f, 1),
             // SceneContent/Intro/TeleportPoint
             ["golem_lair_exit"] = new DoorInfo(SceneIndex.TheGarden_Dungeon, new[] { new Vector2(5.8f, -74.7f) },
-                new Vector3(15.920f, -84.220f, 0.000f), new[] { SceneIndex.TheGarden_Dungeon }),
-            // SceneContent/ToTheMayaDungeon/MayaDungeonPackage/MayaDungeonBuilder/DungeonEntry/TeleportPoint
-            ["masked_demon_lair_door"] = new DoorInfo(SceneIndex.MayaLand, new[] { new Vector2(-4179.4f, -2677.8f) },
-                new Vector3(-4188.780f, -2674.150f, 0.000f), new[] { SceneIndex.MayaLand }),
-            // SceneContent/MazeEntrance/TeleportPointOutside
-            ["masked_demon_lair_exit"] = new DoorInfo(SceneIndex.MayaLand_Dungeon, new[] { new Vector2(-3805.5f, -2686.5f) },
-                new Vector3(-3796.110f, -2677.800f, 0.000f), new[] { SceneIndex.MayaLand_Dungeon }),
+                new Vector3(15.920f, -84.220f, 0.000f), new[] { SceneIndex.TheGarden_Dungeon },
+                new Vector2(0.0f, 0.0f), 0, false, false, true, 0.0f, 1),
             // SceneContent/SceneContent_AirShip/TowardsTheDungeon/ResizingDoor (1)
             ["mr_boss_lair_door"] = new DoorInfo(SceneIndex.Mountain_Summit, new[] { new Vector2(385.8f, 2170.7f) },
-                new Vector3(385.467f, 2176.650f, 0.000f), new[] { SceneIndex.Mountain_Summit }),
+                new Vector3(385.467f, 2176.650f, 0.000f), new[] { SceneIndex.Mountain_Summit },
+                new Vector2(0.0f, 0.0f), 0, true, false, true, 0.0f, 0),
             // SceneContent/Hub/Floor/TeleportPoint (1)
             ["mr_boss_lair_exit"] = new DoorInfo(SceneIndex.AirShip_Dungeon, new[] { new Vector2(1926.0f, 532.4f) },
-                new Vector3(1938.510f, 531.091f, 0.000f), new[] { SceneIndex.AirShip_Dungeon }),
+                new Vector3(1938.510f, 531.091f, 0.000f), new[] { SceneIndex.AirShip_Dungeon },
+                new Vector2(0.0f, 0.0f), 0, false, false, true, 0.0f, 1),
             // SceneContent/InsideHotel/Attic/TeleportPoint
             ["comedian_lair_door"] = new DoorInfo(SceneIndex.SpookyHotel, new[] { new Vector2(3582.6f, -713.4f) },
-                new Vector3(3572.700f, -708.400f, 0.000f), new[] { SceneIndex.SpookyHotel }),
+                new Vector3(3572.700f, -708.400f, 0.000f), new[] { SceneIndex.SpookyHotel },
+                new Vector2(0.0f, 0.0f), 0, false, false, true, 0.0f, 0),
             // SceneContent/TeleportPoint
             ["comedian_lair_exit"] = new DoorInfo(SceneIndex.SpookyHotel_Dungeon, new[] { new Vector2(4480.0f, 573.0f) },
-                new Vector3(4455.169f, 487.600f, 0.000f), new[] { SceneIndex.SpookyHotel_Dungeon }),
+                new Vector3(4455.169f, 487.600f, 0.000f), new[] { SceneIndex.SpookyHotel_Dungeon },
+                new Vector2(0.0f, 0.0f), 0, false, false, false, 0.0f, 1),
         };
     }
 }

@@ -74,9 +74,6 @@ DOOR_OBJECTS: dict[str, tuple[str, tuple[str, ...]]] = {
                                                   "SceneContent/Part_Final/MagicDoor_Inside (2)")),
     "golem_lair_door": ("TheGarden", ("SceneContent/DungeonEntrance/AncientDungeonDoor/TeleportPoint",)),
     "golem_lair_exit": ("TheGarden_Dungeon", ("SceneContent/Intro/TeleportPoint",)),
-    "masked_demon_lair_door": ("MayaLand", (
-        "SceneContent/ToTheMayaDungeon/MayaDungeonPackage/MayaDungeonBuilder/DungeonEntry/TeleportPoint",)),
-    "masked_demon_lair_exit": ("MayaLand_Dungeon", ("SceneContent/MazeEntrance/TeleportPointOutside",)),
     "mr_boss_lair_door": ("Mountain_Summit", ("SceneContent/SceneContent_AirShip/TowardsTheDungeon/ResizingDoor (1)",)),
     "mr_boss_lair_exit": ("AirShip_Dungeon", ("SceneContent/Hub/Floor/TeleportPoint (1)",)),
     "comedian_lair_door": ("SpookyHotel", ("SceneContent/InsideHotel/Attic/TeleportPoint",)),
@@ -189,6 +186,16 @@ def collect(game: str) -> list[dict]:
             "press_up": int(data.get("pressUpRequired", 0)),
             "move_to_root": int(data.get("moveToRoot", 0)),
             "position": world(file, tid)[0] if tid else None,
+            # PillowHoleTeleport: the jump out of the hole on arrival
+            "launch": (data.get("velocityX", 0.0), data.get("velocityAfterTeleport", 0.0)),
+            "facing": data.get("forceFacingDirection", 0),
+            # How the player arrives: these belong to the teleport taken, so a shuffled door uses those of the
+            # teleport that leads to its arrival in vanilla.
+            "free_camera": int(data.get("freeCameraOnArrival", 1)),
+            "zoom": data.get("zoomValueIfFreeCamOnArrival", 0.0),
+            "locked": int(data.get("lockPlayerAfterTransition", 0)),
+            "grounded": int(data.get("groundedOnArrival", 0)),
+            "set_facing": data.get("setFacingDirection", 0),
         })
     return sorted(rows, key=lambda r: (r["scene"], r["path"]))
 
@@ -228,11 +235,15 @@ def write_table(rows: list[dict]) -> None:
             positions_cs = ", ".join(f"new Vector2({r['position'][0]:.1f}f, {r['position'][1]:.1f}f)"
                                      for r in teleports(key))
             scenes_cs = ", ".join(f"SceneIndex.{s}" for s in scenes)
+            (launch_x, launch_y), facing = leading_in["launch"], leading_in["facing"]
+            flags = ", ".join("true" if leading_in[f] else "false" for f in ("free_camera", "locked", "grounded"))
             lines.append(
                 f'            // {" | ".join(paths)}\n'
                 f'            ["{key}"] = new DoorInfo(SceneIndex.{scene}, new[] {{ {positions_cs} }},\n'
                 f'                new Vector3({dest[0]:.3f}f, {dest[1]:.3f}f, {dest[2]:.3f}f), '
-                f'new[] {{ {scenes_cs} }}),'
+                f'new[] {{ {scenes_cs} }},\n'
+                f'                new Vector2({launch_x:.1f}f, {launch_y:.1f}f), {facing}, '
+                f'{flags}, {leading_in["zoom"]:.1f}f, {leading_in["set_facing"]}),'
             )
     TABLE.write_text(TABLE_TEMPLATE.replace("{entries}", "\n".join(lines)), encoding="utf-8", newline="\n")
     print(f"Wrote {TABLE}")
@@ -252,13 +263,30 @@ namespace APPromenade
         /// <summary>Where the player lands when entering through this door side, and the scenes to load for it.</summary>
         public readonly Vector3 Arrival;
         public readonly SceneIndex[] ArrivalScenes;
+        /// <summary>Jump out of a pillow hole on arrival (x and y velocity, zero for none), and the facing it forces.</summary>
+        public readonly Vector2 ArrivalLaunch;
+        public readonly int ArrivalFacing;
+        /// <summary>Arrival settings of the teleport that leads there in vanilla (TeleportPoint fields).</summary>
+        public readonly bool FreeCameraOnArrival, LockPlayerAfterTransition, GroundedOnArrival;
+        public readonly float ZoomValueIfFreeCamOnArrival;
+        public readonly int SetFacingDirection;
 
-        public DoorInfo(SceneIndex scene, Vector2[] positions, Vector3 arrival, SceneIndex[] arrivalScenes)
+        public DoorInfo(SceneIndex scene, Vector2[] positions, Vector3 arrival, SceneIndex[] arrivalScenes,
+                        Vector2 arrivalLaunch, int arrivalFacing, bool freeCameraOnArrival,
+                        bool lockPlayerAfterTransition, bool groundedOnArrival, float zoomValueIfFreeCamOnArrival,
+                        int setFacingDirection)
         {
             Scene = scene;
             Positions = positions;
             Arrival = arrival;
             ArrivalScenes = arrivalScenes;
+            ArrivalLaunch = arrivalLaunch;
+            ArrivalFacing = arrivalFacing;
+            FreeCameraOnArrival = freeCameraOnArrival;
+            LockPlayerAfterTransition = lockPlayerAfterTransition;
+            GroundedOnArrival = groundedOnArrival;
+            ZoomValueIfFreeCamOnArrival = zoomValueIfFreeCamOnArrival;
+            SetFacingDirection = setFacingDirection;
         }
     }
 
