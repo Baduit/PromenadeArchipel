@@ -11,6 +11,8 @@ Sources (see docs/research.md):
 Requirement mini-language (tuple = AND of its tokens):
   "Hook", "Bag", "<Colour> Octopus"  -> AP items
   "Hook|Bag"                        -> OR of items
+  "Bag|<SKILL_GLITCH>"              -> Bag in logic, but doable without it by very skilled players: the trackers
+                                       (Universal Tracker) show it as a possible sequence break
   "@<Region name>"                  -> that region must be reachable
   "#<Event name>"                   -> event item (e.g. a boss defeated)
   "$<n>"                            -> at least n cog pieces (a full cog is worth 3)
@@ -27,6 +29,11 @@ from __future__ import annotations
 
 from enum import IntEnum
 from typing import NamedTuple
+
+
+# Never in the item pool, so it is never in logic. Universal Tracker collects it (PromenadeWorld.glitches_item_name)
+# to show what skilled players can already reach.
+SKILL_GLITCH = "Skilled play"
 
 
 class Zone(IntEnum):
@@ -217,14 +224,26 @@ DOORS: list[Door] = [
 DOOR_TRIALS = {door.inner_region for door in DOORS if door.kind == DoorKind.TRIAL}
 DOOR_LAIRS = {door.inner_region for door in DOORS if door.kind == DoorKind.LAIR}
 
-# Requirement of the vanilla door of each trial and lair, applied to the locations inside too (strict side:
-# with shuffled doors the room can be entered without passing that door). VERIFY which of them are really
-# needed inside the room rather than only to reach the door (e.g. the Bomb of the trial of the experts).
+# What you need inside each trial and lair, whatever door you came in through (with shuffled doors the room can be
+# entered without passing its vanilla door). Checked in game; the door requirements (TRIALS, DOORS) are separate.
 ROOM_REQUIREMENTS: dict[str, tuple[str, ...]] = {
-    **{trial: requirement for trial, (_parent, requirement) in TRIALS.items() if requirement},
+    "Swift movement expertise": ("Hook",),
+    "Slinghop expertise": ("Hook",),
+    "The trial of the experts": ("Hook",),
+    "The trial of the rockets": ("Hook",),
+    "The trial of the thorns": ("Hook",),
+    "The trial of the ziplines": ("Hook",),
+    "The trial of the chimpanzips": ("Hook",),
+    "The trial of the spitty-plants": ("Hook",),
+    "The trial of vertiginous heights": ("Hook",),
+    "The trial of the paper plane": ("Hook",),
+    # Very skilled players can do it without the Bag: the trackers show it as a possible sequence break.
+    "The trial of the snowballs": ("Hook", f"Bag|{SKILL_GLITCH}"),
     "Elder King's lair": ("Hook",),
+    "Golem's lair": ("Hook",),
     "Masked Demon's lair": ("Hook",),
-    **{door.inner_region: door.requirement for door in DOORS if door.kind == DoorKind.LAIR},
+    "Mr Boss's lair": ("Hook", "Bag"),
+    "Comedian's lair": ("Hook", "Bag"),
 }
 
 
