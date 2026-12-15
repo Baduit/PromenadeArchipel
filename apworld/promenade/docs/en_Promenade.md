@@ -31,7 +31,8 @@ something to do at the start.
 
 Transitions that are part of the game's design are never shuffled: the elevator floors, the spaceship between
 Sandy stroll and Cosmic cruise (and the Cosmic cruise trial and lair, reached by flying), the paths between a world
-and its sub-world, the arcades, the power-up sanctuaries and the Ultimate zone. After a boss, the freed octopus
+and its sub-world, the arcades, the power-up sanctuaries and the Ultimate zone. The Masked Demon's lair keeps its
+vanilla door too: its rooms are built from the maze pieces you place in Jungle jaunt. After a boss, the freed octopus
 still sends you back next to that lair's vanilla door.
 
 ## What is the goal?

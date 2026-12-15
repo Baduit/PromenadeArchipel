@@ -20,9 +20,9 @@ WORLD_VERSION = "0.1.2"
 PROGRESSION_COG_PIECES = 100
 FIRST_FLOOR_DOOR = "elevator1_floor_door"
 FIRST_FLOOR_WORLDS = ("sandy_floor_door", "verdant_floor_door", "jungle_floor_door")
-# Floor 5 needs 19 cogs (57 pieces). Seeds that failed to fill had at most 50 locations under it with the Hook and the
-# 36 pieces of floor 4; the others have about 94 (measured on 400 mixed seeds).
-MIN_LOCATIONS_BELOW_FLOOR_5 = 55
+# Floor 5 needs 19 cogs (57 pieces). Seeds that failed to fill had at most 60 locations under it with the Hook and the
+# 36 pieces of floor 4; the others have about 94 (measured on 800 mixed seeds).
+MIN_LOCATIONS_BELOW_FLOOR_5 = 65
 DOOR_SHUFFLE_ATTEMPTS = 20
 
 
