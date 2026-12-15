@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
 using Newtonsoft.Json.Linq;
@@ -65,26 +66,63 @@ namespace APPromenade.Patches
             public List<SceneIndex> Scenes;
             public ExitDoor ExitDoor;
             public Transform Arrival;
+            public float VelocityY, VelocityX; // PillowHoleTeleport only
+            public int Facing;
+            public bool FreeCamera, Locked, Grounded;
+            public float Zoom;
+            public int SetFacing;
         }
 
         private static readonly Dictionary<TeleportPoint, Vanilla> Changed = new Dictionary<TeleportPoint, Vanilla>();
 
-        private static void Prefix(TeleportPoint __instance)
+        /// <summary>Shuffled teleport in progress and its target, for the jump out of a pillow hole on arrival.</summary>
+        internal static TeleportPoint Current;
+        internal static DoorInfo CurrentTarget;
+        internal static string CurrentTargetKey;
+
+        /// <summary>
+        /// Pillow hole the player just jumped out of after a shuffled door, which must not take the player again before
+        /// the jump moves them out of it.
+        /// </summary>
+        internal static string JumpedOutOf;
+        internal static float JumpedOutUntil;
+        private const float JumpGraceSeconds = 0.5f;
+
+        internal static bool InJumpGrace(TeleportPoint teleport) =>
+            JumpedOutOf != null && Time.time < JumpedOutUntil && DoorState.KeyOf(teleport) == JumpedOutOf;
+
+        internal static void StartJumpGrace(string key)
         {
-            if (Global.camera.teleporting) return; // vanilla ignores the call too
+            JumpedOutOf = key;
+            JumpedOutUntil = Time.time + JumpGraceSeconds;
+            Plugin.Log.LogInfo($"Door arrival: jump out of {key}");
+        }
+
+        private static bool Prefix(TeleportPoint __instance)
+        {
+            if (Global.camera.teleporting) return true; // vanilla ignores the call too
 
             string target = null;
             var key = GameBridge.Active ? DoorState.KeyOf(__instance) : null;
             if (key != null) DoorState.Map.TryGetValue(key, out target);
 
             Changed.TryGetValue(__instance, out var vanilla);
+            var pillowHole = __instance as PillowHoleTeleport;
             if (target == null)
             {
-                if (vanilla == null) return;
+                Current = null;
+                if (vanilla == null) return true;
                 __instance.destination = vanilla.Destination;
                 __instance.scenesToLoad = vanilla.Scenes;
                 __instance.exitDoor = vanilla.ExitDoor;
-                return;
+                SetArrival(__instance, vanilla.FreeCamera, vanilla.Locked, vanilla.Grounded, vanilla.Zoom, vanilla.SetFacing);
+                if (pillowHole)
+                {
+                    pillowHole.velocityAfterTeleport = vanilla.VelocityY;
+                    pillowHole.velocityX = vanilla.VelocityX;
+                    pillowHole.forceFacingDirection = vanilla.Facing;
+                }
+                return true;
             }
 
             if (vanilla == null)
@@ -94,7 +132,18 @@ namespace APPromenade.Patches
                     Destination = __instance.destination,
                     Scenes = __instance.scenesToLoad,
                     ExitDoor = __instance.exitDoor,
+                    FreeCamera = __instance.freeCameraOnArrival,
+                    Locked = __instance.lockPlayerAfterTransition,
+                    Grounded = __instance.groundedOnArrival,
+                    Zoom = __instance.zoomValueIfFreeCamOnArrival,
+                    SetFacing = __instance.setFacingDirection,
                 };
+                if (pillowHole)
+                {
+                    vanilla.VelocityY = pillowHole.velocityAfterTeleport;
+                    vanilla.VelocityX = pillowHole.velocityX;
+                    vanilla.Facing = pillowHole.forceFacingDirection;
+                }
                 CleanUp();
                 Changed[__instance] = vanilla;
             }
@@ -116,8 +165,36 @@ namespace APPromenade.Patches
                 scenes.Add(own);
             __instance.scenesToLoad = scenes.Count > 0 ? scenes : new List<SceneIndex> { SceneIndex.None };
             __instance.exitDoor = null; // it would put back a vanilla destination during the transition
+            // How the player arrives (camera, standing still, grounded, facing) comes from the teleport taken: use
+            // that of the teleport leading there in vanilla. A trial door grounds the player, a world pillow hole
+            // keeps them still until the jump out of the elevator's hole, a lair door zooms the camera...
+            SetArrival(__instance, info.FreeCameraOnArrival, info.LockPlayerAfterTransition, info.GroundedOnArrival,
+                       info.ZoomValueIfFreeCamOnArrival, info.SetFacingDirection);
+
+            // The jump out of a pillow hole comes from the teleport the player takes: it must match the arrival
+            // instead (jump out when arriving at a pillow hole, or the player falls back in; no jump at a door).
+            if (pillowHole)
+            {
+                pillowHole.velocityAfterTeleport = info.ArrivalLaunch.y;
+                pillowHole.velocityX = info.ArrivalLaunch.x;
+                pillowHole.forceFacingDirection = info.ArrivalFacing;
+            }
+            Current = __instance;
+            CurrentTarget = info;
+            CurrentTargetKey = target;
 
             Plugin.Log.LogInfo($"Door {key} -> {target}");
+            return true;
+        }
+
+        private static void SetArrival(TeleportPoint teleport, bool freeCamera, bool locked, bool grounded, float zoom,
+                                       int setFacing)
+        {
+            teleport.freeCameraOnArrival = freeCamera;
+            teleport.lockPlayerAfterTransition = locked;
+            teleport.groundedOnArrival = grounded;
+            teleport.zoomValueIfFreeCamOnArrival = zoom;
+            teleport.setFacingDirection = setFacing;
         }
 
         /// <summary>Forget teleports of unloaded scenes.</summary>
@@ -127,6 +204,87 @@ namespace APPromenade.Patches
             foreach (var teleport in Changed.Keys)
                 if (!teleport) dead.Add(teleport);
             foreach (var teleport in dead) Changed.Remove(teleport);
+        }
+    }
+
+    /// <summary>
+    /// The pillow hole the player just jumped out of after a shuffled door does nothing for a moment: the player is
+    /// still inside it when the jump starts and, depending on the update order, it could take them again (its own
+    /// StartTeleporting also moves the camera to the hole and cuts the jump short, so it is skipped whole).
+    /// </summary>
+    [HarmonyPatch(typeof(PillowHoleTeleport), nameof(PillowHoleTeleport.StartTeleporting))]
+    internal static class PillowHoleGracePatch
+    {
+        private static bool Prefix(PillowHoleTeleport __instance) => !DoorPatch.InJumpGrace(__instance);
+    }
+
+    /// <summary>
+    /// Arrival of a shuffled door, which vanilla never does from that door:
+    /// - Make the scene where the player lands the active one (its content is enabled then). A scene box only does it
+    ///   when it sees the player come in, which it can miss when its scene stayed loaded in the background (the
+    ///   door's own scene stays loaded), leaving the player falling through a scene with its content off.
+    /// - Arriving at a pillow hole jumps out of it, as when coming from the vanilla pillow hole. Pillow holes jump by
+    ///   themselves (their jump is set to the arrival's), other doors jump here.
+    /// </summary>
+    [HarmonyPatch(typeof(TeleportPoint), "ChangeState")]
+    internal static class DoorArrivalPatch
+    {
+        /// <summary>As a pillow hole does, the player cannot steer for a moment, so the jump carries them out.</summary>
+        private const float JumpWithoutInputSeconds = 0.2f;
+
+        private static void Prefix(TeleportPoint __instance, out TeleportPoint.State __state) => __state = __instance.state;
+
+        private static void Postfix(TeleportPoint __instance, TeleportPoint.State __state)
+        {
+            if (__instance != DoorPatch.Current) return;
+            if (__state == TeleportPoint.State.Pause)
+            {
+                ActivateArrivalScene();
+                return;
+            }
+            if (__state != TeleportPoint.State.TransitionOut) return;
+
+            var info = DoorPatch.CurrentTarget;
+            DoorPatch.Current = null;
+            if (info.ArrivalLaunch == Vector2.zero) return;
+            DoorPatch.StartJumpGrace(DoorPatch.CurrentTargetKey);
+            if (__instance is PillowHoleTeleport) return;
+
+            var player = Global.player;
+            player.SetState(Player.PlayerState.Default);
+            player.forcedHighJump = false;
+            player.TransitionBetweenZone(info.ArrivalLaunch.y);
+            if (info.ArrivalLaunch.x != 0f)
+            {
+                if (info.ArrivalFacing != 0) player.SetFacingDirection(info.ArrivalFacing);
+                player.velocity.x = info.ArrivalLaunch.x * Mathf.Sign(player.facingDirection);
+            }
+            player.playerInput.deactivatePlayerInput = true;
+            Global.mainController.StartCoroutine(GiveInputBack());
+        }
+
+        private static IEnumerator GiveInputBack()
+        {
+            yield return new WaitForSeconds(JumpWithoutInputSeconds);
+            Global.player.playerInput.deactivatePlayerInput = false;
+        }
+
+        private static void ActivateArrivalScene()
+        {
+            if (Global.player.hp <= 0) return; // dying during the transition: the game respawns the player instead
+            Vector2 position = Global.player.transform.position;
+            foreach (var box in UnityEngine.Object.FindObjectsOfType<SceneBox>())
+            {
+                if (!box.boxCollider) continue;
+                var bounds = box.boxCollider.bounds;
+                if (position.x < bounds.min.x || position.x > bounds.max.x
+                    || position.y < bounds.min.y || position.y > bounds.max.y) continue;
+                if (Global.mainController.sceneController.currentActiveScene == box.sceneIndex
+                    && box.sceneContent.activeSelf) return;
+                Plugin.Log.LogInfo($"Door arrival: activating scene {box.sceneIndex}");
+                box.TriggerEnter(Global.player.gameObject);
+                return;
+            }
         }
     }
 }
