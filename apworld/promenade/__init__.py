@@ -48,6 +48,7 @@ class PromenadeWorld(World):
     web = PromenadeWebWorld()
     options_dataclass = PromenadeOptions
     options: PromenadeOptions
+    glitches_item_name = data.SKILL_GLITCH  # Universal Tracker: skilled-play sequence breaks show up in yellow
 
     item_name_to_id = ITEM_NAME_TO_ID
     location_name_to_id = LOCATION_NAME_TO_ID
