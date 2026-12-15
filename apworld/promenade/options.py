@@ -15,7 +15,8 @@ class RoomRandomization(Choice):
     Shuffle the doors between rooms: the pillow holes of the Great Elevator floors, the trial doors and the boss lair
     doors. Every door stays two-way: going back through the door you came out of takes you back where you were.
     Transitions that are part of the game's design are never shuffled (elevator floors, the spaceship, the Cosmic
-    cruise trial and lair, the paths between a world and its sub-world, arcades, power-up sanctuaries).
+    cruise trial and lair, the paths between a world and its sub-world, arcades, power-up sanctuaries). The Masked
+    Demon's lair is not shuffled either: its rooms are built from the maze pieces of Jungle jaunt.
 
     off: vanilla doors.
     same_kind: elevator doors lead to worlds, trial doors to trials, lair doors to lairs.
