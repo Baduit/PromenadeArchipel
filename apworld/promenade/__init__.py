@@ -15,7 +15,7 @@ from .locations import LOCATION_NAME_GROUPS, LOCATION_NAME_TO_ID, LOCATION_TABLE
 from .options import EarlyHook, PromenadeOptions, RoomRandomization
 from .rules import make_rule, register_indirect_conditions
 
-WORLD_VERSION = "0.1.2"
+WORLD_VERSION = "0.2.0"
 # 7 randomized full cogs (21 pieces) + 100 pieces = 121 >= 99 needed for the top floor.
 PROGRESSION_COG_PIECES = 100
 FIRST_FLOOR_DOOR = "elevator1_floor_door"

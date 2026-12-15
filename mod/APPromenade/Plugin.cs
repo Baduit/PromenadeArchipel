@@ -11,7 +11,7 @@ namespace APPromenade
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "ap.promenade";
-        public const string Version = "0.1.2";
+        public const string Version = "0.2.0";
 
         public static ManualLogSource Log;
         public static ArchipelagoClient Client;
