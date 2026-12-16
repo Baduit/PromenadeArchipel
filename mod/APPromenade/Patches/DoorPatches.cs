@@ -96,6 +96,8 @@ namespace APPromenade.Patches
 
         /// <summary>Shuffled teleport in progress and its target, for the jump out of a pillow hole on arrival.</summary>
         internal static TeleportPoint Current;
+        /// <summary>Counts the redirects, to tell whether a call started one.</summary>
+        internal static int Redirects;
         internal static DoorInfo CurrentTarget;
         internal static string CurrentTargetKey;
 
@@ -199,6 +201,7 @@ namespace APPromenade.Patches
                 pillowHole.forceFacingDirection = info.ArrivalFacing;
             }
             Current = __instance;
+            Redirects++;
             CurrentTarget = info;
             CurrentTargetKey = target;
 
@@ -235,6 +238,24 @@ namespace APPromenade.Patches
     internal static class PillowHoleGracePatch
     {
         private static bool Prefix(PillowHoleTeleport __instance) => !DoorPatch.InJumpGrace(__instance);
+    }
+
+    /// <summary>
+    /// The pause menu's "back to the entrance" (trials and lairs) turns on the door's lockPlayerAfterTransition, starts
+    /// the teleport, then puts back the value it read before. That overwrites the arrival's value set by
+    /// <see cref="DoorPatch"/> with the vanilla door's, which left the player locked with a short jump and the camera
+    /// stuck when landing in a pillow hole, until the door had been taken normally once. Set it again afterwards.
+    /// </summary>
+    [HarmonyPatch(typeof(PauseWindow), nameof(PauseWindow.HandleTeleportFromMenu))]
+    internal static class MenuReturnArrivalPatch
+    {
+        private static void Prefix(out int __state) => __state = DoorPatch.Redirects;
+
+        private static void Postfix(int __state)
+        {
+            if (DoorPatch.Redirects == __state || !DoorPatch.Current) return;
+            DoorPatch.Current.lockPlayerAfterTransition = DoorPatch.CurrentTarget.LockPlayerAfterTransition;
+        }
     }
 
     /// <summary>
