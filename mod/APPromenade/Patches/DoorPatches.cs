@@ -37,6 +37,8 @@ namespace APPromenade
         /// <summary>Door key of a teleport, found by scene and world position (paths change for moveToRoot teleports).</summary>
         public static string KeyOf(TeleportPoint teleport)
         {
+            var menuKey = MenuReturnKey(teleport);
+            if (menuKey != null) return menuKey;
             if (!Enum.TryParse(teleport.gameObject.scene.name, out SceneIndex scene)) return null;
             Vector2 position = teleport.transform.position;
             foreach (var pair in DoorTable.Doors)
@@ -45,6 +47,23 @@ namespace APPromenade
                 foreach (var p in pair.Value.Positions)
                     if ((p - position).sqrMagnitude < 4f) return pair.Key;
             }
+            return null;
+        }
+
+        /// <summary>
+        /// The pause menu's "back to the elevator" in a world (or its sub-world) uses its own teleport to the elevator
+        /// floor, not the world's pillow hole. It counts as that pillow hole, so it follows the shuffled door too
+        /// instead of opening the vanilla elevator floor.
+        /// </summary>
+        private static string MenuReturnKey(TeleportPoint teleport)
+        {
+            var main = Global.mainController;
+            if (!main || !(teleport is PillowHoleTeleport)) return null;
+            if (teleport == main.teleportToHubFromBeach) return "sandy_floor_door";
+            if (teleport == main.teleportToHubFromGarden) return "verdant_floor_door";
+            if (teleport == main.teleportToHubFromMaya) return "jungle_floor_door";
+            if (teleport == main.teleportToHubFromMountain) return "ridge_floor_door";
+            if (teleport == main.teleportToHubFromFrozen) return "frosty_floor_door";
             return null;
         }
     }
