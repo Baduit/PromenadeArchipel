@@ -37,6 +37,8 @@ namespace APPromenade
         /// <summary>Door key of a teleport, found by scene and world position (paths change for moveToRoot teleports).</summary>
         public static string KeyOf(TeleportPoint teleport)
         {
+            var menuKey = MenuReturnKey(teleport);
+            if (menuKey != null) return menuKey;
             if (!Enum.TryParse(teleport.gameObject.scene.name, out SceneIndex scene)) return null;
             Vector2 position = teleport.transform.position;
             foreach (var pair in DoorTable.Doors)
@@ -45,6 +47,23 @@ namespace APPromenade
                 foreach (var p in pair.Value.Positions)
                     if ((p - position).sqrMagnitude < 4f) return pair.Key;
             }
+            return null;
+        }
+
+        /// <summary>
+        /// The pause menu's "back to the elevator" in a world (or its sub-world) uses its own teleport to the elevator
+        /// floor, not the world's pillow hole. It counts as that pillow hole, so it follows the shuffled door too
+        /// instead of opening the vanilla elevator floor.
+        /// </summary>
+        private static string MenuReturnKey(TeleportPoint teleport)
+        {
+            var main = Global.mainController;
+            if (!main || !(teleport is PillowHoleTeleport)) return null;
+            if (teleport == main.teleportToHubFromBeach) return "sandy_floor_door";
+            if (teleport == main.teleportToHubFromGarden) return "verdant_floor_door";
+            if (teleport == main.teleportToHubFromMaya) return "jungle_floor_door";
+            if (teleport == main.teleportToHubFromMountain) return "ridge_floor_door";
+            if (teleport == main.teleportToHubFromFrozen) return "frosty_floor_door";
             return null;
         }
     }
@@ -77,6 +96,8 @@ namespace APPromenade.Patches
 
         /// <summary>Shuffled teleport in progress and its target, for the jump out of a pillow hole on arrival.</summary>
         internal static TeleportPoint Current;
+        /// <summary>Counts the redirects, to tell whether a call started one.</summary>
+        internal static int Redirects;
         internal static DoorInfo CurrentTarget;
         internal static string CurrentTargetKey;
 
@@ -180,6 +201,7 @@ namespace APPromenade.Patches
                 pillowHole.forceFacingDirection = info.ArrivalFacing;
             }
             Current = __instance;
+            Redirects++;
             CurrentTarget = info;
             CurrentTargetKey = target;
 
@@ -216,6 +238,24 @@ namespace APPromenade.Patches
     internal static class PillowHoleGracePatch
     {
         private static bool Prefix(PillowHoleTeleport __instance) => !DoorPatch.InJumpGrace(__instance);
+    }
+
+    /// <summary>
+    /// The pause menu's "back to the entrance" (trials and lairs) turns on the door's lockPlayerAfterTransition, starts
+    /// the teleport, then puts back the value it read before. That overwrites the arrival's value set by
+    /// <see cref="DoorPatch"/> with the vanilla door's, which left the player locked with a short jump and the camera
+    /// stuck when landing in a pillow hole, until the door had been taken normally once. Set it again afterwards.
+    /// </summary>
+    [HarmonyPatch(typeof(PauseWindow), nameof(PauseWindow.HandleTeleportFromMenu))]
+    internal static class MenuReturnArrivalPatch
+    {
+        private static void Prefix(out int __state) => __state = DoorPatch.Redirects;
+
+        private static void Postfix(int __state)
+        {
+            if (DoorPatch.Redirects == __state || !DoorPatch.Current) return;
+            DoorPatch.Current.lockPlayerAfterTransition = DoorPatch.CurrentTarget.LockPlayerAfterTransition;
+        }
     }
 
     /// <summary>
